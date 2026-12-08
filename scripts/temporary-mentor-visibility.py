@@ -80,3 +80,30 @@ for page in Path(".").rglob("progresii.html"):
                    .replace("Vezi programul lui Marius →", "Vezi resursele la Matematică →"))
     if updated != html:
         page.write_text(updated, encoding="utf-8")
+
+
+# Mathematics library navigation: after release extraction and the existing visibility rules.
+library_link = '<a id="fx-math-library-link" href="/matematica/" style="display:inline-block;background:#086f75;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:750;margin:8px 0">Biblioteca de Matematică · Intră în lecții →</a>'
+home = Path("index.html")
+html = home.read_text(encoding="utf-8")
+if 'id="fx-math-library-link"' not in html:
+    anchor = '<div id="view-mate" class="page-view">'
+    pos = html.index('</section>', html.index(anchor)) 
+    html = html[:pos] + library_link + html[pos:]
+if 'id="fx-math-home-link"' not in html:
+    anchor = '<section id="sectiune-materii"'
+    pos = html.index(anchor)
+    html = html[:pos] + '<section id="fx-math-home-link" style="max-width:1100px;margin:24px auto;padding:24px;background:#eaf5f5;border:1px solid #bddddd;border-radius:20px"><h2 style="margin:0 0 8px;color:#0e2446">Biblioteca de Matematică</h2><p style="color:#334155">Lecții pe capitole și profiluri, exemple rezolvate, exerciții și progres în contul tău Formula X.</p><a href="/matematica/" style="display:inline-block;background:#086f75;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:750">Deschide biblioteca →</a></section>' + html[pos:]
+if 'id="fx-math-account-link"' not in html:
+    anchor = '<div id="view-cont" class="page-view">'
+    assert anchor in html
+    html = html.replace(anchor, anchor+'<div id="fx-math-account-link" style="max-width:1050px;margin:20px auto;padding:16px;text-align:center"><a href="/matematica/" style="display:inline-block;background:#086f75;color:white;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:750">Lecțiile mele de Matematică →</a></div>',1)
+home.write_text(html, encoding="utf-8")
+page=Path("materii/matematica/index.html")
+html=page.read_text(encoding="utf-8")
+if 'id="fx-math-library-link"' not in html:
+    pos=html.index("</main>") if "</main>" in html else html.index("</body>")
+    html=html[:pos]+'<div style="max-width:1000px;margin:20px auto;padding:16px;text-align:center">'+library_link+'</div>'+html[pos:]
+    page.write_text(html,encoding="utf-8")
+assert Path("matematica/index.html").is_file()
+print("Mathematics library links installed.")
