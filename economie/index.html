@@ -7783,6 +7783,20 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
   @media(max-width:620px){.fx-ha-promo-copy{padding:26px 20px}.fx-ha-promo h2{font-size:31px}.fx-ha-feature-grid{grid-template-columns:1fr}.fx-course-lessons{grid-template-columns:1fr}.fx-ha-promo-visual{padding:24px 20px}.fx-ha-actions{display:grid}.fx-ha-btn{width:100%}}
 </style>
 
+
+<!-- FX: temporary public mentor visibility -->
+<style id="fx-temporary-mentor-visibility">#view-mate > :not(.fx-paused-subject),
+#view-bio > :not(.fx-paused-subject),
+#view-fizica > :not(.fx-paused-subject),
+#view-chimie > :not(.fx-paused-subject),
+#view-geo > :not(.fx-paused-subject),
+#view-logica > :not(.fx-paused-subject){display:none!important}
+#sectiune-materii .card-mat:not([onclick="schimbaPagina('romana')"]) .subject-card-photo,
+#sectiune-materii .card-mat:not([onclick="schimbaPagina('romana')"]) .subject-mentor-name,
+.home-free-session-mentors span[hidden]{display:none!important}
+.fx-paused-subject{max-width:900px;margin:40px auto;padding:32px 24px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:20px;color:#0f172a}
+.fx-paused-subject a{display:inline-block;margin:12px 6px;padding:12px 18px;background:#0b2a5b;color:white;border-radius:12px;text-decoration:none;font-weight:700}
+</style>
 </head>
 <body>
 <!-- Formula X Accounts V10: progres academic + camera de studiu + jurnal -->
@@ -7823,12 +7837,12 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
       <select id="quick-subject" required>
         <option value="" selected disabled>Alege materia</option>
         <option value="romana">Limba Română — Bianca Varvaroi</option>
-        <option value="mate">Matematică — Marius Benga</option>
-        <option value="bio">Biologie — Theodora Opris</option>
-        <option value="fizica">Fizică — Ioana Voinea</option>
-        <option value="chimie">Chimie Organică — Ilaria Grigoraș</option>
-        <option value="geo">Geografie — Stelea Aida</option>
-        <option value="logica">Logică, argumentare și comunicare — Niță Daniela Georgiana</option>
+        <option hidden disabled value="mate">Matematică — Marius Benga</option>
+        <option hidden disabled value="bio">Biologie — Theodora Opris</option>
+        <option hidden disabled value="fizica">Fizică — Ioana Voinea</option>
+        <option hidden disabled value="chimie">Chimie Organică — Ilaria Grigoraș</option>
+        <option hidden disabled value="geo">Geografie — Stelea Aida</option>
+        <option hidden disabled value="logica">Logică, argumentare și comunicare — Niță Daniela Georgiana</option>
       </select>
       <button type="submit" class="quick-enroll-submit">CONTINUĂ CĂTRE CERERE →</button>
     </form>
@@ -7888,7 +7902,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
       <div class="home-program-copy">
         <span class="home-program-eyebrow">✦ Cum funcționează Formula X</span>
         <h2>Un program structurat, construit ca să te ajute <span>exact acolo unde ai nevoie.</span></h2>
-        <p>Mentorii Formula X construiesc programele astfel încât pregătirea să fie clară și ușor de urmărit. Pe pagina fiecărei materii găsești informațiile disponibile despre program și mentor.</p>
+        <p>În această perioadă, înscrierile la pregătire sunt disponibile pentru Limba Română, cu Bianca Varvaroi. Resursele și testele pentru celelalte materii rămân accesibile.</p>
         <p>Completezi formularul de înscriere pentru materia dorită, iar echipa Formula X revine cu detaliile de organizare. Fiecare grupă are maximum 15 elevi, pentru ca mentorul să poată lucra atent cu fiecare participant.</p>
         <div class="home-price-callout">
           Programul a fost conceput în primul rând pentru a ajuta elevii să aibă acces la pregătire de calitate, fără costurile ridicate ale meditațiilor clasice. <strong>Formula X urmărește să ofere pregătire BAC accesibilă, cu structură clară și prețuri transparente.</strong>
@@ -7896,7 +7910,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
         <div class="home-program-facts" aria-label="Avantaje Formula X">
           <span>🏷️ Pregătire BAC accesibilă • prețuri transparente</span>
           <span>👥 Grupe de maximum 15 elevi</span>
-          <span>🎥 Câte un Meet lunar gratuit la fiecare materie, în grupul WhatsApp</span>
+          <span>🎥 Meet gratuit la Limba Română, în grupul WhatsApp</span>
         </div>
       </div>
 
@@ -7933,14 +7947,14 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
       <div class="home-free-session-copy">
         <span class="home-free-session-kicker">✦ Discuție individuală • 30 de minute</span>
         <h2 id="free-session-title">O întrebare poate schimba felul în care te pregătești pentru <span>examenul de bacalaureat.</span></h2>
-        <p>Rezervă o ședință gratuită de 30 de minute cu unul dintre mentorii Formula X. Poți discuta despre dificultățile întâmpinate, organizarea pregătirii sau o materie la care simți că ai nevoie de direcție. Alegi mentorul și ziua potrivită, iar noi te contactăm pentru a stabili ora exactă.</p>
+        <p>Rezervă o ședință gratuită de 30 de minute la Limba Română cu Bianca Varvaroi. Poți discuta despre dificultățile întâmpinate, organizarea pregătirii sau o materie la care simți că ai nevoie de direcție. Alegi mentorul și ziua potrivită, iar noi te contactăm pentru a stabili ora exactă.</p>
         <div class="home-free-session-benefits">
           <div class="home-free-session-benefit"><b>1</b><span><strong>Alegi mentorul</strong><br>Selectezi disciplina la care vrei să primești sprijin.</span></div>
           <div class="home-free-session-benefit"><b>2</b><span><strong>Alegi ziua</strong><br>Ne spui în ce zi ți-ar fi cel mai ușor să participi.</span></div>
           <div class="home-free-session-benefit"><b>3</b><span><strong>Stabilim ora împreună</strong><br>Echipa Formula X te contactează ulterior pentru confirmarea intervalului orar.</span></div>
         </div>
         <div class="home-free-session-mentors" aria-label="Mentorii Formula X">
-          <span>Română • Bianca Varvaroi</span><span>Matematică • Marius Benga</span><span>Biologie • Theodora Opris</span><span>Fizică • Ioana Voinea</span><span>Chimie • Ilaria Grigoraș</span><span>Geografie • Stelea Aida</span><span>Logică • Niță Daniela Georgiana</span>
+          <span>Română • Bianca Varvaroi</span><span hidden>Matematică • Marius Benga</span><span hidden>Biologie • Theodora Opris</span><span hidden>Fizică • Ioana Voinea</span><span hidden>Chimie • Ilaria Grigoraș</span><span hidden>Geografie • Stelea Aida</span><span hidden>Logică • Niță Daniela Georgiana</span>
         </div>
       </div>
 
@@ -7979,12 +7993,12 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
             <select id="free-session-mentor" required>
               <option value="" selected disabled>Alege mentorul</option>
               <option value="Bianca Varvaroi|Limba și literatura română">Bianca Varvaroi — Limba și literatura română</option>
-              <option value="Marius Benga|Matematică">Marius Benga — Matematică</option>
-              <option value="Theodora Opris|Biologie">Theodora Opris — Biologie</option>
-              <option value="Ioana Voinea|Fizică">Ioana Voinea — Fizică</option>
-              <option value="Ilaria Grigoraș|Chimie">Ilaria Grigoraș — Chimie</option>
-              <option value="Stelea Aida|Geografie">Stelea Aida — Geografie</option>
-              <option value="Niță Daniela Georgiana|Logică, argumentare și comunicare">Niță Daniela Georgiana — Logică, argumentare și comunicare</option>
+              <option hidden disabled value="Marius Benga|Matematică">Marius Benga — Matematică</option>
+              <option hidden disabled value="Theodora Opris|Biologie">Theodora Opris — Biologie</option>
+              <option hidden disabled value="Ioana Voinea|Fizică">Ioana Voinea — Fizică</option>
+              <option hidden disabled value="Ilaria Grigoraș|Chimie">Ilaria Grigoraș — Chimie</option>
+              <option hidden disabled value="Stelea Aida|Geografie">Stelea Aida — Geografie</option>
+              <option hidden disabled value="Niță Daniela Georgiana|Logică, argumentare și comunicare">Niță Daniela Georgiana — Logică, argumentare și comunicare</option>
             </select>
           </div>
           <div class="free-mentor-field is-full">
@@ -9037,6 +9051,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: MATEMATICĂ ================= -->
 <div id="view-mate" class="page-view">
+  <section class="fx-paused-subject"><h1>Matematică – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/matematica/">Vezi resursele și testele →</a> <a href="/lectii/matematica/progresii.html">Lecție gratuită: Progresii →</a></section>
   <div class="math-page-bg">
     <div class="math-wrapper">
 
@@ -9327,6 +9342,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: BIOLOGIE ================= -->
 <div id="view-bio" class="page-view">
+  <section class="fx-paused-subject"><h1>Biologie – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/biologie/">Vezi resursele și testele →</a></section>
   <div class="bio-page-bg">
     <div class="bio-wrapper">
 
@@ -9561,6 +9577,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: FIZICĂ ================= -->
 <div id="view-fizica" class="page-view">
+  <section class="fx-paused-subject"><h1>Fizică – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/fizica/">Vezi resursele și testele →</a></section>
   <div class="phys-page-bg">
     <div class="phys-wrapper">
 
@@ -9789,6 +9806,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: CHIMIE ================= -->
 <div id="view-chimie" class="page-view">
+  <section class="fx-paused-subject"><h1>Chimie – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/chimie/">Vezi resursele și testele →</a></section>
   <div class="chem-page-bg">
     <div class="chem-wrapper">
 
@@ -10038,6 +10056,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: GEOGRAFIE ================= -->
 <div id="view-geo" class="page-view">
+  <section class="fx-paused-subject"><h1>Geografie – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/geografie/">Vezi resursele și testele →</a></section>
   <div class="geo-page-bg">
     <div class="geo-wrapper">
       <div class="geo-hero-banner">
@@ -10120,6 +10139,7 @@ html.fx-user-anonymous #fx-auth-section { display:grid !important; }
 
 <!-- ================= VIEW: LOGICĂ ================= -->
 <div id="view-logica" class="page-view">
+  <section class="fx-paused-subject"><h1>Logică – BAC</h1><p>Înscrierile la pregătire pentru această materie sunt momentan indisponibile. Poți continua să folosești resursele și testele Formula X.</p><a href="/materii/logica/">Vezi resursele și testele →</a></section>
   <div class="logic-page-bg">
     <div class="logic-wrapper">
 
