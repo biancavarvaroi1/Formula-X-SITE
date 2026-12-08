@@ -63,6 +63,9 @@ pages = [Path(p) for p in ("index.html", "chimie/index.html", "geografie/index.h
 for page in pages:
     if page.exists():
         html = page.read_text(encoding="utf-8")
+        if 'id="quick-subject"' not in html and 'id="view-romana"' not in html and page != Path("index.html"):
+            print(f"Skip dedicated non-home page: {page}")
+            continue
         page.write_text(update_home(html), encoding="utf-8")
         print(f"Public mentor visibility verified: {page}")
 
