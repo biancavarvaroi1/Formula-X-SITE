@@ -121,117 +121,6 @@ for p in ('biblioteca/romana/index.html','matematica/index.html'):
 print('Multi-subject Formula X BAC edition: blue palette, two library entries, all test archives preserved.')
 
 
-# Final visual pass: a scrolling navy / gold landing page, without appointment
-# booking or inactive mentors. Keep the existing views and test archive intact.
-home=read('index.html')
-nav=re.search(r'<nav id="main-nav">[\s\S]*?</nav>',home)
-assert nav
-nav_html=nav.group()
-for key in ('romana','mate','bio','fizica','chimie','geo','logica'):
-    nav_html=re.sub(r'<a\b[^>]*id="nav-'+key+r'"[^>]*>',lambda m:m.group()[:-1]+' hidden inert aria-hidden="true">',nav_html)
-# Keep navigation IDs for legacy view switching, but never display inactive links.
-# The two lesson departments are reachable through the library.
-home=home[:nav.start()]+nav_html+home[nav.end():]
-start=home.index('<div id="view-acasa"')
-end=home.index('<div id="view-teste"',start)
-part=home[start:end]
-hero=re.search(r'<section class="hero-banner-section"[^>]*>[\s\S]*?</section>',part)
-assert hero
-logo=re.search(r'<img\b[^>]*class="hero-logo-img"[^>]*>',hero.group())
-assert logo
-newhero='''<section class="hero-banner-section fx-premium-hero">
-<div class="fx-premium-inner"><div class="fx-premium-logo">'''+logo.group()+'''</div>
-<p class="fx-premium-kicker">BAC 2027</p>
-<h1>Pregătire pentru BAC,<br><em>într-un singur loc.</em></h1>
-<p class="fx-premium-intro">Lecții, explicații, exerciții și teste de antrenament. Pregătește-te în ritmul tău.</p>
-<div class="fx-premium-actions"><a class="fx-gold-action" href="/biblioteca/">Accesează lecțiile →</a><button type="button" class="fx-outline-action" onclick="schimbaPagina('teste')">Teste BAC</button></div>
-<a class="fx-scroll" href="#fx-home-lessons">Descoperă platforma ↓</a></div></section>'''
-part=part[:hero.start()]+newhero+part[hero.end():]
-# Keep old sections in place but inert so legacy scripts can still find their IDs.
-for selector in (r'<section\b[^>]*id="sedinta-gratuita"[^>]*>',r'<section\b[^>]*id="sectiune-materii"[^>]*>',r'<section\b[^>]*class="home-program-section"[^>]*>'):
-    part=re.sub(selector,lambda m:m.group()[:-1]+' hidden inert aria-hidden="true">',part,count=1)
-part=re.sub(r'<section class="fx-quick-library">[\s\S]*?</section>','',part,count=1)
-lessons='''<section id="fx-home-lessons" class="fx-premium-section"><div class="fx-section-label">BIBLIOTECA FORMULA X</div><h2>Învață pentru BAC.</h2><p>Alege materia și explorează lecțiile organizate pe capitole.</p><div class="fx-premium-subjects"><a href="/biblioteca/romana/"><span class="fx-subject-symbol" aria-hidden="true">Aa</span><strong>Română</strong><small>Accesează lecțiile →</small></a><a href="/matematica/"><span class="fx-subject-symbol" aria-hidden="true">√x</span><strong>Matematică</strong><small>Accesează lecțiile →</small></a></div><a class="fx-text-link" href="/#romana">Pregătire la Română · Bianca Varvaroi →</a></section>'''
-part=part.replace('</section>', '</section>'+lessons,1)
-part=part.replace('În grup vei găsi, pentru fiecare materie, câte un Meet lunar gratuit.','')
-part=part.replace('Primești anunțuri, materiale și, pentru fiecare materie, acces la câte un Meet gratuit în fiecare lună.','Primești anunțuri, materiale și noutăți pentru BAC.')
-home=home[:start]+part+home[end:]
-# Keep legacy IDs present for JavaScript, but hide any old subject/footer links
-# outside the test view. Never hide subject filter controls in the archive.
-home=re.sub(r'<meta name="theme-color"[^>]*>','<meta name="theme-color" content="#0b1b2e">',home,count=1)
-home=home.replace('</head>','<link rel="stylesheet" href="/assets/fx-premium.css?v=1"></head>',1)
-# Hide outdated subject links in the SEO footer, retaining the archive and legal navigation.
-home=re.sub(r'(<footer\b[^>]*class="[^"]*seo-site-footer[^"]*"[^>]*>)([\s\S]*?)(</footer>)',lambda m:m[1]+re.sub(r'<a\b[^>]*href="(?:/)?materii/(?:biologie|chimie|fizica|geografie|logica|istorie|informatica|economie|filosofie|psihologie|sociologie)/[^"]*"[^>]*>[\s\S]*?</a>','',m[2])+m[3],home,count=1)
-write('index.html',home)
-premium="""/* Formula X — restrained academic navy, pale blue and brushed gold. */
-:root{--fx-navy:#0b1b2e;--fx-navy2:#142c45;--fx-gold-premium:#d9b66d;--fx-blue-light:#a8c9e6;--fx-ink:#142c45;--fx-accent:#244d76;--fx-paper:#f4f7fb;--fx-line:#d8e2ed;--fx-muted:#52657a}
-.fx-bac header:has(#main-nav){background:#0b1b2e!important;color:#fff!important;border-bottom:1px solid #ffffff20!important}
-.fx-bac .logo-nav{font-family:Georgia,serif!important;font-style:italic;font-weight:700!important;color:#f8f2e6!important;letter-spacing:-.03em}
-.fx-bac #main-nav a,.fx-bac .mobile-menu-toggle{color:#eaf1fa!important}
-.fx-bac #main-nav a.active{color:#d9b66d!important}
-.fx-bac #main-nav.mobile-open{background:#10263d!important}
-.fx-bac .fx-header-auth-actions button{background:#18344e!important;border:1px solid #a8c9e666!important;color:#fff!important;box-shadow:none!important}
-.fx-bac #fx-header-logout{background:transparent!important;border-color:#d9b66d!important;color:#f4d28e!important}
-.fx-bac #view-acasa{background:#0b1b2e!important;color:#eef3f8}
-.fx-bac #view-acasa [hidden],.fx-bac #view-acasa #sedinta-gratuita,.fx-bac #view-acasa #sectiune-materii,.fx-bac #view-acasa .home-program-section{display:none!important}
-.fx-bac .hero-banner-section.fx-premium-hero{display:block!important;position:relative;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 12% 12%,#254b6b55,transparent 58%),linear-gradient(150deg,#10263b,#0b1b2e 75%)!important;border:0!important;border-bottom:1px solid #d9b66d45!important;min-height:0!important;padding:clamp(34px,6vw,80px) 5%!important;color:#fff!important}
-.fx-premium-hero:before{content:"";position:absolute;inset:-240px -100px auto;height:450px;transform:rotate(-13deg);border-bottom:1px solid #d9b66d44;border-radius:50%;pointer-events:none}
-.fx-premium-inner{position:relative;max-width:850px;margin:auto}
-.fx-premium-logo{width:clamp(126px,27vw,200px);aspect-ratio:1;margin:0 auto 24px;border:2px solid #d9b66d;border-radius:50%;overflow:hidden;background:#fff}
-.fx-premium-logo img.hero-logo-img{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%;margin:0!important}
-.fx-premium-kicker,.fx-section-label{font:650 12px/1.4 system-ui,sans-serif;letter-spacing:.18em;color:#d9b66d;text-transform:uppercase}
-.fx-premium-hero h1{font:700 clamp(34px,6vw,64px)/1.12 Georgia,serif!important;letter-spacing:-.035em;color:#faf8f3!important;margin:17px auto!important;text-transform:none!important}
-.fx-premium-hero h1 em{color:#e2bf7a;font-weight:600}
-.fx-premium-intro{font-size:clamp(15px,2vw,19px);line-height:1.6;color:#c5d6e5;max-width:570px;margin:18px auto 26px}
-.fx-premium-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
-.fx-gold-action,.fx-outline-action{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border-radius:9px;font:650 15px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.fx-gold-action{background:#d9b66d;color:#10243a!important;border:1px solid #d9b66d}
-.fx-outline-action{background:transparent;color:#e8f0fa;border:1px solid #a8c9e680}
-.fx-scroll{display:inline-block;margin-top:27px;color:#a8c9e6!important;font-size:13px;text-decoration:none}
-.fx-premium-section{max-width:1080px;margin:auto;padding:45px 5%;text-align:left}
-.fx-premium-section h2{color:#faf8f3;font:700 clamp(28px,4vw,40px)/1.15 Georgia,serif;margin:10px 0}
-.fx-premium-section p{color:#c5d6e5;line-height:1.65}
-.fx-premium-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:23px 0}
-.fx-premium-subjects a{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:linear-gradient(135deg,#19344e,#10253b);border:1px solid #a8c9e64a;border-radius:14px;padding:clamp(16px,4vw,28px);text-decoration:none;color:#f5f2eb;min-width:0}
-.fx-premium-subjects a:hover{border-color:#d9b66d}
-.fx-subject-symbol{color:#d9b66d;font:600 28px Georgia,serif}
-.fx-premium-subjects strong{font:700 clamp(19px,4vw,29px)/1.15 Georgia,serif;overflow-wrap:anywhere}
-.fx-premium-subjects small,.fx-text-link{color:#b4d2ec!important;font-size:13px;line-height:1.5}
-.fx-bac #view-acasa .home-tests-promo,.fx-bac #view-acasa .home-social-section,.fx-bac #view-acasa .home-bac-section,.fx-bac #view-acasa .bac-countdown{background:#10263d!important;color:#eaf0f6!important;border-top:1px solid #ffffff14!important}
-.fx-bac #view-acasa .home-tests-promo-wrap,.fx-bac #view-acasa .home-social-wrap,.fx-bac #view-acasa .home-bac-wrap{background:transparent!important;box-shadow:none!important}
-.fx-bac #view-acasa .home-tests-promo h2,.fx-bac #view-acasa .home-tests-promo h2 span,.fx-bac #view-acasa .home-social-head h2,.fx-bac #view-acasa .home-bac-section h2,.fx-bac #view-acasa .home-bac-section h2 span,.fx-bac #view-acasa .bac-countdown h3{color:#f5f2eb!important}
-.fx-bac #view-acasa .home-tests-promo p,.fx-bac #view-acasa .home-social-head p,.fx-bac #view-acasa .bac-countdown p{color:#c5d6e5!important}
-.fx-bac #view-acasa .home-tests-promo-btn{background:#d9b66d!important;color:#10243a!important;border-color:#d9b66d!important}
-.fx-bac #view-acasa .home-tests-promo-meta span{background:#17334d!important;color:#c5d6e5!important;border:1px solid #ffffff20!important}
-.fx-bac #view-acasa .home-tests-promo a{color:#a8c9e6!important}
-.fx-bac #view-acasa .fx-bac27-announcement{background:#17334d!important;border-block:1px solid #d9b66d40}
-.fx-bac .seo-site-footer{background:#0b1b2e!important;color:#c5d6e5!important;border-top:1px solid #ffffff20!important}
-.fx-bac .seo-site-footer a,.fx-bac .seo-site-footer strong{color:#a8c9e6!important}
-.fx-sitebar,.fx-editorial.fx-math .top,.fx-course-editorial>header,.fx-resource-editorial .top{background:#0b1b2e!important;color:#fff!important;border-color:#d9b66d55!important}
-.fx-sitebar a,.fx-editorial.fx-math .top a,.fx-course-editorial>header a,.fx-resource-editorial .top a{color:#eef3fa!important}
-.fx-wordmark b,.fx-math .brand b{color:#d9b66d!important}
-.fx-editorial .fx-editorial-head{border-color:#d9b66d80}
-.fx-editorial .fx-subject-card{border-color:#d8e2ed;box-shadow:none}
-.fx-editorial .fx-subject-card .fx-subject-icon{color:#244d76;background:#e6eff9}
-.fx-editorial .fx-editorial-btn{background:#17334d;border-color:#17334d;color:#fff}
-.fx-editorial .fx-editorial-btn:hover{background:#244d76}
-@media(max-width:700px){.fx-bac header:has(#main-nav){gap:7px!important;padding:10px!important}.fx-bac .logo-nav{font-size:19px!important;flex:0 0 auto}.fx-bac .fx-header-auth-actions{gap:5px!important}.fx-bac .fx-header-auth-actions button{font-size:11px!important;padding:8px!important}.fx-premium-actions>*{flex:1;min-width:130px}.fx-premium-section{padding:30px 5%}.fx-premium-subjects{gap:10px}.fx-premium-subjects a{padding:14px 12px}.fx-premium-subjects small{font-size:12px}}
-"""
-write('assets/fx-premium.css',premium)
-# Apply the same chrome to study surfaces without darkening long reading text.
-for p in [Path('biblioteca/index.html'),Path('biblioteca/romana/index.html'),Path('matematica/index.html'),Path('cursuri/index.html'),*Path('lectii/romana').glob('*.html'),*Path('lectii/matematica').glob('*.html'),*Path('materii').glob('*/index.html'),*Path('teste').rglob('*.html')]:
-    if not p.exists():continue
-    page=read(p)
-    if 'fx-premium.css' not in page and '</head>' in page:
-        page=page.replace('</head>','<link rel="stylesheet" href="/assets/fx-premium.css?v=1"></head>',1)
-        write(p,page)
-# The math backend has its own existing preview-only policy; do not bypass it.
-assert 'fx-home-lessons' in home and 'fx-premium-hero' in home
-assert 'id="nav-teste"' in home and 'id="view-cont"' in home
-assert re.search(r'<section[^>]*id="sedinta-gratuita"[^>]* hidden inert',home)
-print('Premium Formula X landing and shared navigation installed.')
-
-
 # Final public presentation: calm navy, restrained pale blue and gold.
 # Keep lesson reading surfaces light; use the same navigation and typography.
 from html import escape
@@ -316,7 +205,7 @@ home,n=re.subn(r'<section class="home-program-section"[^>]*>[\s\S]*?</section>',
 assert n==1,'Expected the legacy program section'
 home=re.sub(r'<section id="sectiune-materii"[^>]*>[\s\S]*?</section>','',home,count=1)
 home=re.sub(r'<section class="fx-quick-library"><div><strong>Biblioteca Formula X</strong>[\s\S]*?</section>','',home,count=1)
-home=re.sub(r'<a id="nav-(?:bio|fizica|chimie|geo|logica)"[^>]*>[^<]*</a>','',home)
+home=re.sub(r'<a id="nav-(?:romana|mate|bio|fizica|chimie|geo|logica)"[^>]*>',lambda m:m.group()[:-1]+' hidden inert aria-hidden="true">',home)
 home=home.replace('onclick="schimbaPagina(\'acasa\')">FORMULA X</div>','onclick="schimbaPagina(\'acasa\')">FORMULA <b>X</b></div>',1)
 home=home.replace('>Teste</a>','>Teste BAC</a>',1)
 # Keep other subjects only in the BAC test archive, not in preparation navigation.
@@ -340,9 +229,10 @@ home,n=re.subn(r'<section class="hero-banner-section"[^>]*>[\s\S]*?</section>',l
 assert n==1,'Missing original hero'
 # Legacy subject routes should remain recoverable in the archive, not advertise paused courses.
 home=home.replace("function schimbaPagina(pagina, actualizeazaURL = true) {","function schimbaPagina(pagina, actualizeazaURL = true) {\n    if (['bio','fizica','chimie','geo','logica'].includes(pagina)) pagina='teste';",1)
+home=re.sub(r'<meta name="theme-color"[^>]*>','<meta name="theme-color" content="#0b1c31">',home,count=1)
 home=home.replace('fx-editorial.css?v=4','fx-editorial.css?v=5')
 assert 'id="fx-premium-title"' in home and 'id="sedinta-gratuita"' not in home
-assert 'id="nav-bio"' not in home and 'id="nav-teste"' in home
+assert re.search(r'<a id="nav-bio"[^>]* hidden inert',home) and 'id="nav-teste"' in home
 assert 'href="/biblioteca/romana/"' in hero and 'href="/matematica/"' in hero
 write('index.html',home)
 
