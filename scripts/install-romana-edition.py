@@ -278,7 +278,7 @@ assert gate_end in math
 math=math.replace(gate_end,'id="retry">Am intrat în cont</button>'+demo+'</section>',1)
 # A logged-in student without entitlement sees a normal lesson entry, not a
 # promotional card. Other lessons still require the existing server permission.
-access='<section id="fx-math-request" class="panel" hidden><h2>Lecții disponibile</h2><a class="lessonlink fx-normal-lesson" href="/lectii/matematica/progresii.html"><strong>Progresii aritmetice și geometrice</strong><span>Deschide →</span></a><h3>Restul bibliotecii</h3><p>Pentru celelalte lecții ai nevoie de acces acordat de Formula X.</p><a class="btn" href="mailto:formulax05@gmail.com?subject=Solicitare%20acces%20-%20Matematica%20BAC">Solicită acces</a></section>'
+access='<div id="fx-math-request" hidden><section class="panel"><h2>Lecții disponibile</h2><a class="lessonlink fx-normal-lesson" href="/lectii/matematica/progresii.html"><strong>Progresii aritmetice și geometrice</strong><span>Deschide →</span></a><h3>Restul bibliotecii</h3><p>Pentru celelalte lecții ai nevoie de acces acordat de Formula X.</p><a class="btn" href="mailto:formulax05@gmail.com?subject=Solicitare%20acces%20-%20Matematica%20BAC">Solicită acces</a></section><section class="panel fx-grade9-panel" aria-labelledby="fx-grade9-heading"><h2 id="fx-grade9-heading" class="fx-grade9-heading">Clasa a IX-a <span class="fx-grade9-specialization">Matematică-informatică</span></h2><a class="lessonlink fx-normal-lesson" href="/lectii/matematica/progresii-aritmetice.html"><strong>Progresii aritmetice</strong><span>Deschide →</span></a></section></div>'
 assert '<section id="catalog" hidden>' in math
 math=math.replace('<section id="catalog" hidden>',access+'<section id="catalog" hidden>',1)
 math=math.replace("const clear=()=>{","const clear=()=>{$('fx-math-public-demo').hidden=true;$('fx-math-request').hidden=true;",1)
@@ -328,6 +328,11 @@ contrast="""
 .fx-editorial .fx-demo-inline p,.fx-editorial #fx-math-request p{color:#455b73}
 .fx-editorial .fx-normal-lesson{text-decoration:none;box-sizing:border-box;align-items:center;gap:12px}
 .fx-editorial .fx-normal-lesson span{font-size:13px;font-weight:650;color:#193b65}
+.fx-editorial #fx-math-request .fx-grade9-panel{margin-top:24px}
+.fx-editorial #fx-math-request .fx-grade9-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-weight:700}
+.fx-editorial #fx-math-request .fx-grade9-specialization{font-family:inherit;font-size:1em;font-weight:inherit;letter-spacing:0;color:#42617e}
+.fx-editorial #fx-math-request .fx-grade9-specialization:before{content:"·";margin-right:12px;color:#a38b5d}
+@media(max-width:480px){.fx-editorial #fx-math-request .fx-grade9-heading{flex-direction:column;align-items:flex-start;gap:5px}.fx-editorial #fx-math-request .fx-grade9-specialization:before{content:none}}
 .fx-editorial .fx-math .fx-study-tab,.fx-math .fx-study-tab{color:#334d68!important;background:#eaf1f9!important}
 .fx-math .fx-study-steps{background:#e2ebf5!important}
 .fx-math .fx-study-tab[aria-pressed=true]{background:#193b65!important;color:#fff!important;border-color:#193b65!important}
