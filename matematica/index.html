@@ -230,19 +230,23 @@ function fxAtom(str,index,dir){
  return start<end?{start,end,text:str.slice(start,end)}:null
 }
 function fxFractionParts(str){
- const parts=[];let cursor=0;
+ const candidates=[];
  for(let slash=0;slash<str.length;slash++){
   if(str[slash]!=='/')continue;
   const left=fxAtom(str,slash-1,-1),right=fxAtom(str,slash+1,1);
-  if(!left||!right||left.start<cursor)continue;
+  if(!left||!right)continue;
   const a=left.text,b=right.text;
   // Keep profile labels, URLs, ordinary prose and calendar dates as text.
   if(/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(a)&&/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(b))continue;
   if(/^(?:https?|www)$/i.test(a)||/^\d{1,2}$/.test(a)&&/^\d{1,2}\/\d{4}/.test(str.slice(right.start)))continue;
   if(/^\p{L}{4,}$/u.test(a)&&/^\p{L}{4,}$/u.test(b)&&!/(?:sin|cos|tg|ctg|log|opusă|ipotenuză|alăturată)/u.test(a+'/'+b))continue;
-  parts.push(str.slice(cursor,left.start),{a,b});cursor=right.end;slash=right.end-1;
+  candidates.push({start:left.start,end:right.end,a,b});
  }
- if(!parts.length)return null;
+ if(!candidates.length)return null;
+ const selected=[];
+ for(const c of candidates.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start)){if(!selected.some(x=>x.start<c.end&&c.start<x.end))selected.push(c)}
+ const parts=[];let cursor=0;
+ for(const c of selected.sort((a,b)=>a.start-b.start)){parts.push(str.slice(cursor,c.start),{a:c.a,b:c.b});cursor=c.end}
  parts.push(str.slice(cursor));return parts;
 }
 function fxFractionContent(parent,str,depth=0){
