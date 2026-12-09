@@ -128,7 +128,7 @@ nav=re.search(r'<nav id="main-nav">[\s\S]*?</nav>',home)
 assert nav
 nav_html=nav.group()
 for key in ('romana','mate','bio','fizica','chimie','geo','logica'):
-    nav_html=re.sub(r'<a\b[^>]*id="nav-'+key+r'"[^>]*>[\s\S]*?</a>','',nav_html)
+    nav_html=re.sub(r'<a\b[^>]*id="nav-'+key+r'"[^>]*>',lambda m:m.group()[:-1]+' hidden inert aria-hidden="true">',nav_html)
 # Keep navigation IDs for legacy view switching, but never display inactive links.
 # The two lesson departments are reachable through the library.
 home=home[:nav.start()]+nav_html+home[nav.end():]
@@ -158,7 +158,10 @@ part=part.replace('Primești anunțuri, materiale și, pentru fiecare materie, a
 home=home[:start]+part+home[end:]
 # Keep legacy IDs present for JavaScript, but hide any old subject/footer links
 # outside the test view. Never hide subject filter controls in the archive.
-home=home.replace('</head>','<meta name="theme-color" content="#0b1b2e"><link rel="stylesheet" href="/assets/fx-premium.css?v=1"></head>',1)
+home=re.sub(r'<meta name="theme-color"[^>]*>','<meta name="theme-color" content="#0b1b2e">',home,count=1)
+home=home.replace('</head>','<link rel="stylesheet" href="/assets/fx-premium.css?v=1"></head>',1)
+# Hide outdated subject links in the SEO footer, retaining the archive and legal navigation.
+home=re.sub(r'(<footer\b[^>]*class="[^"]*seo-site-footer[^"]*"[^>]*>)([\s\S]*?)(</footer>)',lambda m:m[1]+re.sub(r'<a\b[^>]*href="(?:/)?materii/(?:biologie|chimie|fizica|geografie|logica|istorie|informatica|economie|filosofie|psihologie|sociologie)/[^"]*"[^>]*>[\s\S]*?</a>','',m[2])+m[3],home,count=1)
 write('index.html',home)
 premium="""/* Formula X — restrained academic navy, pale blue and brushed gold. */
 :root{--fx-navy:#0b1b2e;--fx-navy2:#142c45;--fx-gold-premium:#d9b66d;--fx-blue-light:#a8c9e6;--fx-ink:#142c45;--fx-accent:#244d76;--fx-paper:#f4f7fb;--fx-line:#d8e2ed;--fx-muted:#52657a}
@@ -225,7 +228,7 @@ for p in [Path('biblioteca/index.html'),Path('biblioteca/romana/index.html'),Pat
 # The math backend has its own existing preview-only policy; do not bypass it.
 assert 'fx-home-lessons' in home and 'fx-premium-hero' in home
 assert 'id="nav-teste"' in home and 'id="view-cont"' in home
-assert 'id="sedinta-gratuita" class="home-free-session"' in home
+assert re.search(r'<section[^>]*id="sedinta-gratuita"[^>]* hidden inert',home)
 print('Premium Formula X landing and shared navigation installed.')
 
 
