@@ -107,3 +107,44 @@ if 'id="fx-math-library-link"' not in html:
     page.write_text(html,encoding="utf-8")
 assert Path("matematica/index.html").is_file()
 print("Mathematics library links installed.")
+
+
+# Library links are added after the release and mentor-visibility transformations.
+# The content itself is stored privately in Supabase; only the navigation is public.
+math_link = '<a id="fx-math-library-link" href="/matematica/" style="display:inline-block;margin:12px 6px;padding:13px 20px;background:#086f75;color:#fff;border-radius:12px;text-decoration:none;font-weight:800">Biblioteca de matematică · Lecții în cont →</a>'
+home = Path("index.html")
+html = home.read_text(encoding="utf-8")
+if 'id="fx-math-library-link"' not in html:
+    anchor = '<section class="fx-paused-subject"><h1>Matematică – BAC</h1>'
+    assert anchor in html, "Mathematics public navigation missing"
+    html = html.replace(anchor, anchor + math_link, 1)
+if 'id="fx-math-account-link"' not in html:
+    # Within the existing authenticated account view; a public visitor sees the library gate.
+    anchor = '<section id="fx-account-hero"'
+    if anchor in html:
+        match = re.search(r'<section id="fx-account-hero"[^>]*>', html)
+        assert match is not None
+        link = '<a id="fx-math-account-link" href="/matematica/" style="display:inline-block;align-self:center;background:#ffdf91;color:#17263d;padding:12px 18px;border-radius:11px;text-decoration:none;font-weight:800">Matematică · Biblioteca de lecții →</a>'
+        html = html[:match.end()] + link + html[match.end():]
+home.write_text(html, encoding="utf-8")
+for filename in ("materii/matematica/index.html", "cursuri/index.html"):
+    page = Path(filename)
+    if not page.exists():
+        continue
+    html = page.read_text(encoding="utf-8")
+    if 'id="fx-math-library-link"' not in html:
+        match = re.search(r'<main(?:\s[^>]*)?>', html, re.I)
+        assert match, f"Missing main in {filename}"
+        panel = '<section style="margin:14px auto;padding:16px;background:#eaf6f5;border:1px solid #b1d7d4;border-radius:13px;color:#17263d"><strong>Matematică · Biblioteca de lecții</strong><p style="margin:6px 0">Învață pe capitole, rezolvă exemple și salvează progresul în contul Formula X.</p>' + math_link + '</section>'
+        html = html[:match.end()] + panel + html[match.end():]
+        page.write_text(html, encoding="utf-8")
+# Verify that the JavaScript parses in the deployment environment.
+import subprocess, tempfile
+math_page = Path("matematica/index.html").read_text(encoding="utf-8")
+script = re.search(r'<script>\s*([\s\S]*?)</script>', math_page)
+assert script and "fx_math_lessons_v1" in script[1] and "fx_math_progress_v1" in script[1]
+with tempfile.NamedTemporaryFile(suffix=".js", mode="w", encoding="utf-8") as file:
+    file.write(script[1])
+    file.flush()
+    subprocess.run(["node", "--check", file.name], check=True)
+print("Formula X mathematics library navigation and JavaScript verified.")
