@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Formula X · Numere complexe</title>
+<meta content="index,follow" name="robots"/>
+<link rel="canonical" href="https://formula-x.ro/lectii/matematica/numere-complexe.html"/>
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" rel="stylesheet"/>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+    :root{
+      --navy:#0f1f39;
+      --blue:#2d5f92;
+      --blue-soft:#edf3fa;
+      --gold:#d4b67b;
+      --paper:#f5f7fb;
+      --ink:#17263d;
+      --line:#d9e2ed;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--blue)}
+    header{background:var(--navy);color:#fff;padding:24px 20px 34px}
+    .wrap{max-width:920px;margin:0 auto}
+    .brand{font-weight:900;letter-spacing:.16em;color:var(--gold);font-size:14px}
+    h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:.35em 0 .2em}
+    .subtitle{margin:0;color:#d9e6f6;max-width:760px}
+    main{max-width:920px;margin:0 auto;padding:18px 16px 40px}
+    nav{position:sticky;top:0;z-index:5;background:rgba(245,247,251,.92);backdrop-filter:blur(10px);display:flex;gap:10px;overflow:auto;padding:12px 0}
+    nav a, button.tablike{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;border:1px solid #bcccdf;background:#fff;color:var(--blue);border-radius:16px;padding:12px 18px;font-weight:700;box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
+    section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 10px 28px rgba(16,24,40,.04);margin:14px 0}
+    .eyebrow{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+    h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:.35em 0 .45em}
+    h3{font-size:clamp(20px,2.8vw,26px);line-height:1.2;margin:0 0 .8em;color:#10284d}
+    p{margin:.6em 0}
+    .muted{color:#607286;font-size:14px}
+    .formula-card{background:#fff;border:1px solid #dfe6ef;border-radius:24px;padding:22px;margin:16px 0}
+    .formula-box{background:#eef3f9;border-left:5px solid #5180b1;border-radius:0 0 0 0;padding:18px 20px;margin:16px 0 14px;overflow-x:auto}
+    .formula-box .katex-display{margin:0}
+    .formula-box .katex{font-size:1.34em}
+    .notice{background:#fcf8ef;border-left:4px solid #b48a35;padding:14px 16px;border-radius:12px}
+    .arc-demo{background:linear-gradient(180deg,#fbfdff,#f2f6fb);border:1px solid #d7e2ef;border-radius:22px;padding:18px 10px 16px;margin:18px 0;overflow:auto}
+    .arc-demo svg{display:block;width:100%;max-width:680px;min-width:0;height:auto;margin:0 auto}
+    @media(max-width:480px){.arc-demo{padding:10px 3px}}
+    .explain-grid{display:grid;grid-template-columns:1fr;gap:18px}
+    details{background:#fff;border:1px solid #dfe6ef;border-radius:18px;padding:16px 18px;margin-top:14px}
+    summary{cursor:pointer;font-weight:800;color:#173b6f}
+    .practice-item{background:#fff;border:1px solid #dde6f0;border-radius:18px;padding:18px;margin:14px 0}
+    .practice-item input{width:180px;max-width:100%;padding:11px 12px;border:1px solid #afbfd3;border-radius:12px;font:inherit}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #bcccdf;background:#fff;color:var(--blue);border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;margin-top:10px}
+    .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .feedback{font-weight:700;margin-top:10px}
+    .good{color:#15603c}
+    .bad{color:#a52a2a}
+    .progress{height:10px;background:#e4ebf4;border-radius:999px;overflow:hidden;margin-top:14px}
+    .progress>span{display:block;height:100%;width:0;background:#567fa8}
+    footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:#6c7d90;font-size:13px}
+    .katex{font-family:KaTeX_Main, "Times New Roman", serif !important}
+    @media (max-width:760px){
+      section{padding:20px}
+      nav a,button.tablike{padding:12px 16px;border-radius:14px}
+      .formula-box{padding:16px}
+    }
+  
+    html{scroll-padding-top:80px}
+    .source{font-size:13px;font-weight:700;color:#47678b;letter-spacing:.025em}
+    .score-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid #dfe6ef}
+    .score-row input[type=checkbox]{width:19px;height:19px;accent-color:#245582;vertical-align:middle}
+    .score-row select{font:inherit;color:#17263d;border:1px solid #afbfd3;border-radius:8px;padding:7px;background:white}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.comparison div{background:#edf3fa;border:1px solid #d9e2ed;border-radius:12px;padding:12px}
+    .points{color:#245582;font-size:14px;font-weight:800}.formula-box .katex{font-size:clamp(1.05em,4vw,1.34em)}
+    @media(max-width:480px){section{padding:16px}.formula-card,.practice-item{padding:15px}.comparison{grid-template-columns:1fr}.formula-box{padding:12px 8px}nav a{font-size:14px;padding:9px 12px}}
+    
+.arc-demo svg text,.arc-demo svg tspan{font-weight:400!important;font-synthesis:none}.arc-demo svg path:not([fill]){fill:none}.diagram-note{border-left:3px solid #b2c5db;padding:3px 16px;margin:12px 0 20px}.diagram-note p{margin:8px 0}.formula-card h3{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="/" style="text-decoration:none">FORMULA X</a><p><a href="/matematica/" style="color:#d9e6f6;font-size:14px">← Biblioteca de matematică</a></p>
+<h1>Numere complexe</h1>
+<p class="subtitle">Matematică-informatică · Clasa a X-a. Înțelege numerele complexe, învață să calculezi cu ele și aplică noțiunile în exerciții.</p>
+</div>
+</header>
+<main>
+<nav aria-label="Navigare lecție">
+<a href="#teorie">Teorie</a>
+<a href="#formule">Formule</a>
+<a href="#bac">BAC rezolvat</a>
+<a href="#antrenament">Antrenament</a>
+<a href="#test">Test final</a>
+</nav>
+<section id="teorie"><div class="eyebrow">01 · Înțelege</div><h2>Ce este un număr complex?</h2><p>În mulțimea numerelor reale, pătratul unui număr nu poate fi negativ. Pentru a putea rezolva și ecuația \(x^2=-1\), introducem unitatea imaginară \(i\), cu proprietatea:</p><div class="formula-box">\[i^2=-1\]</div><p>Un număr complex este format dintr-o parte reală și o parte imaginară. Îl scriem astfel:</p><div class="formula-box">\[z=a+bi,\qquad a,b\in\mathbb R\]</div><div class="arc-demo"><svg aria-label="z egal 3 plus 2i; partea reală 3, partea imaginară 2" role="img" viewbox="0 0 640 230">
+<rect fill="#e5edf8" height="68" rx="25" stroke="#90a9c8" width="320" x="160" y="16"></rect>
+<g aria-hidden="true"><path transform="translate(0 -2)" fill="#10284d" d="M 248.743 61 
+Q 248.461 61 248.461 60.672 
+Q 248.461 60.469 248.524 60.406 
+Q 249.493 58.703 250.852 57.141 
+Q 252.211 55.578 253.946 54 
+Q 255.68 52.406 257.43 50.812 
+Q 259.18 49.203 260.274 47.969 
+L 260.133 47.969 
+Q 259.336 47.969 257.805 47.906 
+Q 256.274 47.844 255.399 47.844 
+Q 254.446 47.844 253.539 48.062 
+Q 252.649 48.281 252.414 48.75 
+Q 252.352 48.891 252.133 48.891 
+L 251.696 48.891 
+Q 251.414 48.891 251.414 48.562 
+L 251.414 48.469 
+Q 251.696 47.562 252.336 46.781 
+Q 252.977 45.984 253.914 45.5 
+Q 254.852 45 255.868 45 
+Q 256.586 45 257.055 45.266 
+Q 257.539 45.516 258.164 46.047 
+Q 258.805 46.578 259.196 46.812 
+Q 259.602 47.031 260.196 47.031 
+Q 260.993 47.031 261.618 46.484 
+Q 262.243 45.922 262.852 45.078 
+Q 262.961 45 263.118 45 
+L 263.539 45 
+Q 263.664 45 263.743 45.078 
+Q 263.821 45.156 263.821 45.297 
+Q 263.821 45.406 263.743 45.516 
+Q 262.774 47.078 261.477 48.453 
+Q 260.196 49.828 258.102 51.594 
+Q 256.024 53.359 254.586 54.594 
+Q 253.164 55.812 251.914 57.109 
+Q 252.196 57.031 252.68 57.031 
+Q 253.555 57.031 255.071 57.594 
+Q 256.586 58.156 257.414 58.156 
+Q 258.321 58.156 259.227 57.766 
+Q 260.149 57.359 260.805 56.641 
+Q 261.477 55.906 261.711 54.984 
+Q 261.789 54.734 261.993 54.734 
+L 262.43 54.734 
+Q 262.571 54.734 262.649 54.859 
+Q 262.743 54.984 262.743 55.094 
+Q 262.743 55.141 262.711 55.219 
+Q 262.383 56.656 261.555 57.984 
+Q 260.727 59.297 259.524 60.156 
+Q 258.321 61 256.946 61 
+Q 256.258 61 255.774 60.641 
+Q 255.305 60.266 254.664 59.484 
+Q 254.024 58.688 253.618 58.328 
+Q 253.211 57.969 252.633 57.969 
+Q 250.852 57.969 249.414 60.859 
+Q 249.305 61 249.18 61 
+L 248.743 61 
+Z
+"/><path transform="translate(0 -2)" fill="#10284d" d="M 272.72 56 
+Q 272.423 56 272.22 55.844 
+Q 272.032 55.688 272.032 55.5 
+Q 272.032 55.297 272.22 55.156 
+Q 272.423 55 272.72 55 
+L 295.376 55 
+Q 295.642 55 295.829 55.156 
+Q 296.032 55.297 296.032 55.5 
+Q 296.032 55.688 295.829 55.844 
+Q 295.642 56 295.376 56 
+L 272.72 56 
+Z
+M 272.72 49 
+Q 272.423 49 272.22 48.859 
+Q 272.032 48.703 272.032 48.5 
+Q 272.032 48.312 272.22 48.156 
+Q 272.423 48 272.72 48 
+L 295.376 48 
+Q 295.642 48 295.829 48.156 
+Q 296.032 48.312 296.032 48.5 
+Q 296.032 48.703 295.829 48.859 
+Q 295.642 49 295.376 49 
+L 272.72 49 
+Z
+"/><path fill="#245582" d="M 307.664 57 
+Q 308.508 58.516 309.945 59.266 
+Q 311.398 60 313.055 60 
+Q 315.164 60 316.055 58.172 
+Q 316.945 56.328 316.945 54.016 
+Q 316.945 52.969 316.758 51.922 
+Q 316.57 50.875 316.117 49.984 
+Q 315.68 49.078 314.898 48.547 
+Q 314.133 48 313.023 48 
+L 310.602 48 
+Q 310.273 48 310.273 47.672 
+L 310.273 47.312 
+Q 310.273 47 310.602 47 
+L 312.586 47 
+Q 313.867 47 314.695 46.031 
+Q 315.539 45.047 315.93 43.672 
+Q 316.32 42.281 316.32 41.016 
+Q 316.32 39.25 315.508 38.125 
+Q 314.695 37 313.023 37 
+Q 311.648 37 310.383 37.5 
+Q 309.133 37.984 308.383 39 
+Q 308.461 39 308.508 39 
+Q 308.57 39 308.633 39 
+Q 309.461 39 310.008 39.594 
+Q 310.57 40.188 310.57 41.016 
+Q 310.57 41.828 310.008 42.422 
+Q 309.461 43 308.648 43 
+Q 307.836 43 307.258 42.438 
+Q 306.695 41.859 306.695 41.078 
+Q 306.695 39.516 307.633 38.359 
+Q 308.57 37.203 310.055 36.609 
+Q 311.539 36 313.023 36 
+Q 314.133 36 315.352 36.328 
+Q 316.57 36.656 317.555 37.266 
+Q 318.555 37.875 319.18 38.844 
+Q 319.82 39.797 319.82 41 
+Q 319.82 42.531 319.133 43.828 
+Q 318.461 45.125 317.273 46.062 
+Q 316.086 47 314.664 47.453 
+Q 316.242 47.75 317.664 48.656 
+Q 319.102 49.547 319.961 50.938 
+Q 320.82 52.312 320.82 53.906 
+Q 320.82 55.922 319.727 57.547 
+Q 318.633 59.172 316.852 60.094 
+Q 315.07 61 313.086 61 
+Q 311.398 61 309.695 60.344 
+Q 307.992 59.688 306.898 58.359 
+Q 305.82 57.031 305.82 55.172 
+Q 305.82 54.234 306.398 53.625 
+Q 306.992 53 307.883 53 
+Q 308.461 53 308.93 53.266 
+Q 309.414 53.531 309.68 54.016 
+Q 309.945 54.484 309.945 55 
+Q 309.945 55.859 309.32 56.438 
+Q 308.711 57 307.836 57 
+L 307.664 57 
+Z
+"/><path fill="#10284d" d="M 331.313 53 
+Q 331.016 53 330.813 52.844 
+Q 330.626 52.688 330.626 52.5 
+Q 330.626 52.312 330.813 52.156 
+Q 331.016 52 331.313 52 
+L 341.891 52 
+L 341.891 41.156 
+Q 341.891 40.875 342.11 40.688 
+Q 342.329 40.5 342.641 40.5 
+Q 342.923 40.5 343.157 40.703 
+Q 343.391 40.891 343.391 41.172 
+L 343.391 52 
+L 353.97 52 
+Q 354.235 52 354.423 52.156 
+Q 354.626 52.312 354.626 52.5 
+Q 354.626 52.688 354.423 52.844 
+Q 354.235 53 353.97 53 
+L 343.391 53 
+L 343.391 63.359 
+Q 343.391 63.641 343.157 63.812 
+Q 342.923 64 342.641 64 
+Q 342.329 64 342.11 63.812 
+Q 341.891 63.625 341.891 63.359 
+L 341.891 53 
+L 331.313 53 
+Z
+"/><path fill="#8a611e" d="M 364.679 61 
+L 364.679 60.047 
+Q 364.679 59.953 364.757 59.844 
+L 370.367 53.578 
+Q 371.632 52.188 372.429 51.25 
+Q 373.226 50.297 373.992 49.078 
+Q 374.773 47.844 375.226 46.562 
+Q 375.679 45.281 375.679 43.859 
+Q 375.679 42.359 375.132 41 
+Q 374.586 39.641 373.492 38.828 
+Q 372.414 38 370.882 38 
+Q 369.32 38 368.07 39.125 
+Q 366.82 40.234 366.304 42.031 
+Q 366.445 42 366.695 42 
+Q 367.523 42 368.101 42.562 
+Q 368.679 43.109 368.679 43.984 
+Q 368.679 44.828 368.101 45.422 
+Q 367.523 46 366.695 46 
+Q 365.836 46 365.257 45.375 
+Q 364.679 44.75 364.679 43.922 
+Q 364.679 42.484 365.179 41.234 
+Q 365.695 39.984 366.648 39.016 
+Q 367.617 38.031 368.82 37.516 
+Q 370.023 37 371.382 37 
+Q 373.429 37 375.195 37.875 
+Q 376.976 38.734 378.007 40.328 
+Q 379.054 41.922 379.054 44.047 
+Q 379.054 45.609 378.367 47.031 
+Q 377.695 48.438 376.617 49.594 
+Q 375.554 50.734 373.882 52.203 
+Q 372.226 53.656 371.711 54.156 
+L 367.648 58.078 
+L 371.101 58.078 
+Q 373.632 58.078 375.336 58.078 
+Q 377.054 58.078 377.164 58 
+Q 377.586 57.547 378.023 54.734 
+L 379.054 54.734 
+L 378.054 61 
+L 364.679 61 
+Z
+"/><path fill="#8a611e" d="M 383.679 58.078 
+Q 383.679 57.422 383.961 56.688 
+L 386.836 49.109 
+Q 387.304 47.812 387.304 46.984 
+Q 387.304 45.938 386.523 45.938 
+Q 385.117 45.938 384.195 47.375 
+Q 383.289 48.812 382.851 50.578 
+Q 382.789 50.812 382.554 50.812 
+L 382.132 50.812 
+Q 381.836 50.812 381.836 50.484 
+L 381.836 50.391 
+Q 382.414 48.266 383.601 46.641 
+Q 384.804 45 386.632 45 
+Q 387.914 45 388.789 45.828 
+Q 389.679 46.656 389.679 47.922 
+Q 389.679 48.578 389.382 49.312 
+L 386.429 56.891 
+Q 385.929 58.062 385.929 59.016 
+Q 385.929 60.062 386.773 60.062 
+Q 388.195 60.062 389.148 58.594 
+Q 390.101 57.109 390.492 55.422 
+Q 390.554 55.219 390.773 55.219 
+L 391.211 55.219 
+Q 391.351 55.219 391.445 55.312 
+Q 391.539 55.406 391.539 55.516 
+Q 391.539 55.547 391.492 55.625 
+Q 391.007 57.625 389.773 59.312 
+Q 388.554 61 386.742 61 
+Q 385.476 61 384.57 60.156 
+Q 383.679 59.297 383.679 58.078 
+Z
+M 387.804 38.781 
+Q 387.804 38.094 388.429 37.547 
+Q 389.054 37 389.789 37 
+Q 390.398 37 390.789 37.344 
+Q 391.179 37.672 391.179 38.188 
+Q 391.179 38.922 390.539 39.469 
+Q 389.914 40 389.148 40 
+Q 388.586 40 388.195 39.656 
+Q 387.804 39.297 387.804 38.781 
+Z
+"/></g>
+<path d="M313.3 87 Q270 120 156 145 M371.9 87 Q410 120 484 145" fill="none" stroke="#809ab8" stroke-width="2"></path>
+<rect fill="#e5edf8" height="65" rx="16" width="268" x="22" y="145"></rect><rect fill="#fcf3df" height="65" rx="16" width="268" x="350" y="145"></rect>
+<text fill="#245582" font-size="18" text-anchor="middle" x="156" y="171">Partea reală</text><text fill="#10284d" font-family="Cambria Math, STIX Two Math, Times New Roman, serif" font-size="23" text-anchor="middle" x="156" y="197">Re(z) = 3</text><text fill="#76551e" font-size="18" text-anchor="middle" x="484" y="171">Partea imaginară</text><text fill="#10284d" font-family="Cambria Math, STIX Two Math, Times New Roman, serif" font-size="23" text-anchor="middle" x="484" y="197">Im(z) = 2</text></svg></div><div class="comparison"><div>\(z=5-4i\)<br/>\(\operatorname{Re}(z)=5\)<br/>\(\operatorname{Im}(z)=-4\)</div><div>\(z=-7i\)<br/>\(\operatorname{Re}(z)=0\)<br/>\(\operatorname{Im}(z)=-7\)</div></div><p class="notice"><b>Atenție!</b> Partea imaginară a lui \(3+2i\) este numărul real \(2\), nu \(2i\). Un număr complex este real dacă partea imaginară este zero; este pur imaginar dacă partea reală este zero (și partea imaginară este nenulă).</p><h3>Reprezentarea în planul complex</h3><p>Un număr complex \(z=a+bi\) se reprezintă prin punctul \(M(a,b)\). Axa orizontală este axa reală, iar axa verticală este axa imaginară. Pentru \(z=3+4i\), pornim din origine, mergem 3 unități spre dreapta și 4 unități în sus. Obținem punctul \(M(3,4)\).</p><div class="arc-demo"><svg aria-label="Plan complex cu axe de aceeași scară. M(3,4), A(3,0), M prim (3,-4). Triunghiul dreptunghic OAM are catetele 3 și 4 și ipotenuza 5." role="img" viewbox="0 0 600 390">
+<defs><marker id="complex-axis-arrow" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10Z" fill="#61768b"></path></marker></defs>
+<g fill="none" stroke="#e1e8f1" stroke-width="1">
+<path d="M68 32V352"></path><path d="M100 32V352"></path><path d="M132 32V352"></path><path d="M164 32V352"></path><path d="M196 32V352"></path><path d="M228 32V352"></path><path d="M260 32V352"></path><path d="M292 32V352"></path><path d="M324 32V352"></path><path d="M356 32V352"></path><path d="M388 32V352"></path><path d="M420 32V352"></path><path d="M452 32V352"></path><path d="M484 32V352"></path><path d="M516 32V352"></path><path d="M548 32V352"></path><path d="M68 32H548"></path><path d="M68 64H548"></path><path d="M68 96H548"></path><path d="M68 128H548"></path><path d="M68 160H548"></path><path d="M68 192H548"></path><path d="M68 224H548"></path><path d="M68 256H548"></path><path d="M68 288H548"></path><path d="M68 320H548"></path><path d="M68 352H548"></path>
+</g><path d="M228 192H324V64Z" fill="#e1ecf8" stroke="none"></path>
+<g fill="none" marker-end="url(#complex-axis-arrow)" stroke="#61768b" stroke-width="1.7"><path d="M44 192H565"></path><path d="M228 362V16"></path></g>
+<g fill="none" stroke="#9caec2" stroke-dasharray="5 5" stroke-width="1.6"><path d="M228 64H324"></path><path d="M228 320H324V192"></path></g>
+<g fill="none" stroke="#61768b" stroke-width="1.4">
+<path d="M68 187V197"></path><path d="M100 187V197"></path><path d="M132 187V197"></path><path d="M164 187V197"></path><path d="M196 187V197"></path><path d="M260 187V197"></path><path d="M292 187V197"></path><path d="M324 187V197"></path><path d="M356 187V197"></path><path d="M388 187V197"></path><path d="M420 187V197"></path><path d="M452 187V197"></path><path d="M484 187V197"></path><path d="M516 187V197"></path><path d="M548 187V197"></path><path d="M223 32H233"></path><path d="M223 64H233"></path><path d="M223 96H233"></path><path d="M223 128H233"></path><path d="M223 160H233"></path><path d="M223 224H233"></path><path d="M223 256H233"></path><path d="M223 288H233"></path><path d="M223 320H233"></path><path d="M223 352H233"></path>
+</g><path d="M228 192L324 64" fill="none" stroke="#245582" stroke-linecap="round" stroke-width="3"></path>
+<path d="M228 192H324V64" fill="none" stroke="#6686a9" stroke-width="2"></path><path d="M310 192V178H324" fill="none" stroke="#6686a9" stroke-width="1.5"></path>
+<circle cx="324" cy="64" fill="#245582" r="5"></circle><circle cx="324" cy="320" fill="#a17b36" r="5"></circle><circle cx="324" cy="192" fill="#61768b" r="3"></circle>
+<g fill="#10284d" font-family="Georgia,serif" font-size="19" font-weight="400">
+<text x="568" y="182">Re</text><text x="239" y="21">Im</text><text x="208" y="214">O</text>
+<text text-anchor="middle" x="324" y="215">3</text><text x="341" y="209">A</text>
+<text text-anchor="end" x="213" y="70">4</text><text text-anchor="end" x="213" y="326">−4</text>
+<text fill="#245582" x="338" y="56">M(3, 4)</text><text fill="#245582" x="338" y="79">z = 3 + 4i</text>
+<text fill="#866323" x="338" y="312">M′(3, −4)</text><text fill="#866323" x="338" y="335">z̄ = 3 − 4i</text>
+<text fill="#245582" text-anchor="middle" x="253" y="113">|z| = 5</text>
+</g></svg></div><div class="diagram-note"><p><b>Cum citim desenul?</b> Punctul \(A(3,0)\) este proiecția lui \(M\) pe axa reală. Segmentul \(OA\) are lungimea 3, iar \(AM\) are lungimea 4. Segmentul albastru \(OM\) reprezintă modulul lui \(z\).</p><p>Punctul \(M'(3,-4)\) reprezintă conjugatul: are aceeași coordonată reală, dar coordonata imaginară opusă. Cele două puncte sunt simetrice față de axa reală.</p><p>Triunghiul \(OAM\) este dreptunghic în \(A\). Aici vom aplica teorema lui Pitagora pentru a calcula \(OM\), adică modulul, în secțiunea dedicată modulului.</p></div></section>
+<section id="formule"><div class="eyebrow">02 · Reține și aplică</div><h2>Formule și operații cu numere complexe</h2>
+<article class="formula-card"><h3>1. Puterile lui i</h3><p>Puterile lui \(i\) se repetă din patru în patru. Pornim de la \(i^0=1\) și înmulțim de fiecare dată cu \(i\). Deoarece \(i^2=-1\), obținem \(i^3=i^2\cdot i=-i\) și \(i^4=(-i)\cdot i=1\).</p><div class="formula-box">\[i^0=1,\quad i^1=i,\quad i^2=-1,\quad i^3=-i,\quad i^4=1\]</div><p><b>Exemplu.</b> Calculează \(i^{2027}\).</p><p><b>Pasul 1.</b> Împărțim exponentul la 4. Câtul ne spune câte cicluri complete avem, iar restul ne spune la ce putere a lui \(i\) ajungem.</p><div class="formula-box">\[2027=4\cdot506+3\]</div><p><b>Pasul 2.</b> Separăm puterea în ciclurile complete, care valorează 1, și restul, care este 3. Rămâne \(i^3=-i\).</p><div class="formula-box">\[i^{2027}=(i^4)^{506}\cdot i^3=-i\]</div><p class="notice">Rest 0: 1. Rest 1: i. Rest 2: −1. Rest 3: −i.</p></article>
+<article class="formula-card"><h3>2. Adunarea și scăderea</h3><p>Adunăm sau scădem părțile reale între ele și coeficienții lui i între ei.</p><div class="formula-box">\[(a+bi)\pm(c+di)=(a\pm c)+(b\pm d)i\]</div><p><b>Exemplu.</b> Calculează suma și diferența numerelor \(3+2i\) și \(1-5i\).</p><div class="formula-box">\[\begin{aligned}(3+2i)+(1-5i)&amp;=(3+1)+(2-5)i\\&amp;=4-3i\end{aligned}\]</div><div class="formula-box">\[\begin{aligned}(3+2i)-(1-5i)&amp;=3+2i-1+5i\\&amp;=(3-1)+(2+5)i\\&amp;=2+7i\end{aligned}\]</div><p class="notice">La scădere, schimbăm semnul tuturor termenilor din a doua paranteză.</p></article>
+<article class="formula-card"><h3>3. Înmulțirea</h3><p>Înmulțim fiecare termen din prima paranteză cu fiecare termen din a doua. Înlocuim i la pătrat cu −1.</p><div class="formula-box">\[(a+bi)(c+di)=(ac-bd)+(ad+bc)i\]</div><p><b>Exemplu.</b> Calculează \((2+3i)(1-2i)\).</p><p><b>Pasul 1.</b> Înmulțim 2 cu fiecare termen din a doua paranteză, apoi facem același lucru cu \(3i\). <b>Pasul 2.</b> Grupăm termenii asemenea și înlocuim \(i^2\) cu \(-1\).</p><div class="formula-box">\[\begin{aligned}(2+3i)(1-2i)&amp;=2-4i+3i-6i^2\\&amp;=2-i+6\\&amp;=8-i\end{aligned}\]</div></article>
+<article class="formula-card"><h3>4. Pătratul unui număr complex</h3><p>Folosim formula pătratului unei sume sau diferențe. Termenul din mijloc nu dispare!</p><div class="formula-box">\[(a+bi)^2=a^2-b^2+2abi\]</div><p><b>Exemplu.</b> Calculează \((3-2i)^2\).</p><p><b>Pasul 1.</b> Folosim identitatea \((x-y)^2=x^2-2xy+y^2\), unde \(x=3\) și \(y=2i\). <b>Pasul 2.</b> Calculăm \((2i)^2=4i^2=-4\), apoi adunăm termenii reali.</p><div class="formula-box">\[\begin{aligned}(3-2i)^2&amp;=9-12i+4i^2\\&amp;=9-12i-4\\&amp;=5-12i\end{aligned}\]</div></article>
+<article class="formula-card"><h3>5. Conjugatul</h3><p>Păstrăm partea reală și schimbăm doar semnul părții imaginare.</p><div class="formula-box">\[z=a+bi\quad\Rightarrow\quad\overline z=a-bi\]</div><p><b>Exemplu.</b> Pentru \(z=4-3i\), determină conjugatul și suma lor.</p><div class="formula-box">\[\overline z=4+3i\]</div><div class="formula-box">\[z+\overline z=(4-3i)+(4+3i)=8\]</div><p>Termenii imaginari au semne opuse, deci se reduc. În general, \(z+\overline z=2a\), adică de două ori partea reală.</p></article>
+<article class="formula-card"><h3>6. Modulul unui număr complex</h3>
+<p>Modulul unui număr complex \(z=a+bi\), notat \(|z|\), este distanța de la originea \(O(0,0)\) până la punctul \(M(a,b)\) care reprezintă numărul complex.</p>
+<p><b>De unde vine formula modulului?</b> Construim un triunghi dreptunghic. Luăm punctul \(A(a,0)\), proiecția punctului \(M\) pe axa reală. Segmentele \(OA\) și \(AM\) sunt perpendiculare, iar \(OM\) este ipotenuza.</p>
+<div class="arc-demo"><svg aria-label="Triunghiul dreptunghic OAM, cateta OA egal 3, cateta AM egal 4, ipotenuza OM egal 5" role="img" viewbox="0 0 570 300"><path d="M120 234H270V34Z" fill="#e5edf8" stroke="none"></path><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M120 234H270V34" stroke="#6e8aa9" stroke-width="2.5"></path><path d="M120 234L270 34" stroke="#245582" stroke-width="3.5"></path><path d="M254 234V218H270" stroke="#6e8aa9" stroke-width="1.8"></path></g><g fill="#10284d" font-family="Georgia,serif" font-size="20" font-weight="400"><text x="102" y="253">O</text><text x="278" y="253">A</text><text x="278" y="30">M</text><text text-anchor="middle" x="195" y="263">OA = 3</text><text x="290" y="140">AM = 4</text><text fill="#245582" text-anchor="middle" x="145" y="119">OM = |z|</text><text fill="#61768b" font-size="17" x="366" y="67">Ipotenuza:</text><text fill="#245582" x="366" y="92">OM = 5</text></g><circle cx="120" cy="234" fill="#245582" r="3.5"></circle><circle cx="270" cy="234" fill="#61768b" r="3.5"></circle><circle cx="270" cy="34" fill="#245582" r="4.5"></circle></svg></div>
+<p><b>Pasul 1. Identificăm lungimile catetelor.</b> Lungimea orizontală este \(OA=|a|\), iar cea verticală este \(AM=|b|\). Folosim valori absolute fiindcă lungimile nu pot fi negative.</p>
+<p><b>Pasul 2. Aplicăm teorema lui Pitagora în triunghiul \(OAM\), dreptunghic în \(A\).</b> Pătratul ipotenuzei este suma pătratelor catetelor:</p>
+<div class="formula-box">\[OM^2=OA^2+AM^2\]</div>
+<p><b>Pasul 3. Înlocuim fiecare lungime.</b> Deoarece \(OM=|z|\), rezultă:</p>
+<div class="formula-box">\[|z|^2=|a|^2+|b|^2=a^2+b^2\]</div>
+<p>Extragem rădăcina pătrată nenegativă, deoarece modulul este o distanță. Formula rămâne valabilă și când una dintre coordonate este zero, caz în care distanța se citește direct pe axă.</p>
+<div class="formula-box">\[\boxed{|z|=\sqrt{a^2+b^2}}\]</div>
+<p><b>Exemplu.</b> Calculează modulul lui \(z=3-4i\).</p>
+<p><b>Pasul 1.</b> Identificăm partea reală \(a=3\) și partea imaginară \(b=-4\). Punctul reprezentativ este sub axa reală, dar lungimea catetei verticale este tot 4.</p>
+<p><b>Pasul 2.</b> Înlocuim în formula modulului și calculăm fiecare pătrat:</p>
+<div class="formula-box">\[\begin{aligned}|z|&amp;=\sqrt{3^2+(-4)^2}\\&amp;=\sqrt{9+16}\\&amp;=\sqrt{25}=5\end{aligned}\]</div>
+<p class="notice"><b>De reținut:</b> Modulul este întotdeauna un număr real nenegativ. Semnul părții imaginare nu schimbă modulul; \(|z|=|\overline z|\).</p></article>
+<article class="formula-card"><h3>7. Produsul unui număr complex cu conjugatul acestuia</h3><p>Pentru \(z=a+bi\), conjugatul este \(\overline z=a-bi\). Înmulțim cele două expresii. Observăm forma produsului dintre o sumă și o diferență, deci putem aplica identitatea \((x+y)(x-y)=x^2-y^2\).</p><div class="formula-box">\[\begin{aligned}(a+bi)(a-bi)&amp;=a^2-(bi)^2\\&amp;=a^2-b^2i^2\\&amp;=a^2+b^2\end{aligned}\]</div><p>În ultimul pas am folosit \(i^2=-1\). Rezultatul este real și coincide cu pătratul modulului calculat anterior.</p><div class="formula-box">\[z\overline z=(a+bi)(a-bi)=a^2+b^2=|z|^2\]</div><p><b>Exemplu.</b> Calculează \((5+2i)(5-2i)\).</p><div class="formula-box">\[\begin{aligned}(5+2i)(5-2i)&amp;=5^2-(2i)^2\\&amp;=25-4i^2\\&amp;=25+4=29\end{aligned}\]</div><p>Putem verifica și cu formula \(z\overline z=|z|^2\): pentru \(z=5+2i\), avem \(|z|^2=5^2+2^2=29\).</p></article>
+<article class="formula-card"><h3>8. Împărțirea numerelor complexe</h3><p>Eliminăm i din numitor înmulțind atât numărătorul, cât și numitorul cu conjugatul numitorului.</p><div class="formula-box">\[\frac{a+bi}{c+di}=\frac{(a+bi)(c-di)}{c^2+d^2},\quad c^2+d^2\ne0\]</div><p><b>Exemplu.</b> Calculează \(\frac{3+i}{1-i}\).</p><p><b>Pasul 1.</b> Numitorul este \(1-i\), deci conjugatul său este \(1+i\). Amplificăm fracția cu acest număr nenul, fără să îi schimbăm valoarea.</p><div class="formula-box">\[\frac{3+i}{1-i}=\frac{(3+i)(1+i)}{(1-i)(1+i)}\]</div><p><b>Pasul 2.</b> Desfacem parantezele la numărător. La numitor, produsul unui număr complex cu conjugatul acestuia este un număr real. Înlocuim \(i^2=-1\) și simplificăm.</p><div class="formula-box">\[\frac{3+4i+i^2}{1-i^2}=\frac{2+4i}{2}=1+2i\]</div></article>
+<article class="formula-card"><h3>9. Egalitatea numerelor complexe</h3><p>Două numere complexe sunt egale exact atunci când părțile reale sunt egale și părțile imaginare sunt egale.</p><div class="formula-box">\[a+bi=c+di\iff\begin{cases}a=c\\b=d\end{cases}\]</div><p><b>Exemplu.</b> Determină \(a,b\in\mathbb R\), dacă \((a+bi)(1+i)=4\).</p><div class="formula-box">\[(a+bi)(1+i)=a-b+(a+b)i\]</div><p><b>Pasul 2.</b> Scriem numărul 4 sub forma \(4+0i\). Egalăm partea reală cu 4 și partea imaginară cu 0. Adunăm ecuațiile sistemului pentru a obține \(2a=4\), deci \(a=2\). Din \(a+b=0\) rezultă \(b=-2\).</p><div class="formula-box">\[\begin{cases}a-b=4\\a+b=0\end{cases}\Rightarrow\begin{cases}a=2\\b=-2\end{cases}\]</div></article>
+<article class="formula-card"><h3>10. Ecuația de gradul al doilea cu discriminant negativ</h3><p>Pentru ecuația \(az^2+bz+c=0\), cu \(a,b,c\in\mathbb R\) și \(a\ne0\), calculăm discriminantul \(\Delta=b^2-4ac\). Dacă \(\Delta&lt;0\), ecuația nu are rădăcini reale, dar are două rădăcini complexe conjugate. Folosim faptul că \((i\sqrt{-\Delta})^2=\Delta\).</p><div class="formula-box">\[\Delta=b^2-4ac&lt;0,\qquad z_{1,2}=\frac{-b\pm i\sqrt{-\Delta}}{2a}\]</div><p><b>Exemplu.</b> Rezolvă în \(\mathbb C\) ecuația \(z^2-4z+5=0\).</p><div class="formula-box">\[\Delta=16-20=-4\]</div><p>Deoarece \(\Delta=-4\), avem \(\sqrt{-\Delta}=\sqrt{4}=2\). Introducem această valoare în formula rădăcinilor complexe și împărțim fiecare termen la 2.</p><div class="formula-box">\[z_{1,2}=\frac{4\pm2i}{2}=2\pm i\]</div><p class="muted">Aici coeficientul lui z la pătrat este nenul. Acest tip este util și pentru verificarea rădăcinilor complexe prin înlocuire.</p></article>
+<div class="notice"><b>Cum aleg metoda?</b><p>Dacă apare o putere mare a lui i, caut restul la împărțirea cu 4. Dacă apare un produs cu semne opuse, folosesc diferența de pătrate. Dacă am fracție, folosesc conjugatul numitorului. Dacă trebuie să demonstrez că un număr este real, verific dacă partea imaginară este zero; pentru un număr natural, verific suplimentar că rezultatul este întreg și nenegativ.</p></div></section>
+<section id="bac"><div class="eyebrow">03 · BAC rezolvat</div><h2>Exerciții reale de BAC, explicate pas cu pas</h2>
+<article class="formula-card"><div class="source">Model oficial 2024 · Mate-Info · S I.1 · 5p</div><p>Demonstrați că \(2(1-2i)+i(4+i)=1\).</p><p class="muted">Enunț reformulat. <a href="https://subiectebac.ro/mate/2024/2024_E_c_Matematica_SM_M_mate-info_Model_Subiect_LRO.pdf" rel="noopener" target="_blank">Subiect PDF</a> · <a href="https://www.modinfo.ro/bac/2024/modele/E_c_matematica_M_mate-info_2024_bar_model.pdf" rel="noopener" target="_blank">Barem PDF</a></p><details><summary>Vezi rezolvarea explicată</summary><p><b>Pasul 1.</b> Desfacem ambele paranteze. Numărul 2 înmulțește fiecare termen din prima paranteză, iar i pe fiecare din a doua.</p><div class="formula-box">\[2-4i+4i+i^2\]</div><p><b>Pasul 2.</b> Termenii cu i se reduc. Înlocuim \(i^2=-1\).</p><div class="formula-box">\[2+i^2=2-1=1\]</div><p><b>Ce scrii pe foaia de examen:</b></p><div class="formula-box">\[\begin{aligned}2(1-2i)+i(4+i)&amp;=2-4i+4i+i^2\\&amp;=2-1=1\end{aligned}\]</div></details><details><summary>Vezi baremul (5p)</summary><p>Desfacerea parantezelor și obținerea expresiei \(2-4i+4i+i^2\) <span class="points">· 3p</span></p><p>Finalizarea calculului: \(1\) <span class="points">· 2p</span></p><p class="muted">Punctaj conform baremului oficial.</p></details><div class="score-row" data-id="2024-model"><label><input type="checkbox"/> Am rezolvat</label><label>Punctaj: <select aria-label="Punctaj Model oficial 2024"><option value="">—</option></select></label></div></article>
+<article class="formula-card"><div class="source">Iunie 2023 · Varianta 1 · Mate-Info · S I.1 · 5p</div><p>Pentru \(z=3+i\), demonstrați că \(z(z-2i)=10\).</p><p class="muted">Enunț reformulat. <a href="https://www.mateinfo.ro/bacalaureat-matematica/bac-matematica-mate-info/variante-bac-mate-info-2023/1579-2023-bac-matematica-mate-info-iunie-2023/file" rel="noopener" target="_blank">Subiect PDF</a> · <a href="https://mateinfo.ro/bacalaureat-matematica/bac-matematica-mate-info/variante-bac-mate-info/variante-bac-mate-info-2023/1578-2023-barem-bac-matematica-mate-info-iunie-2023/file" rel="noopener" target="_blank">Barem PDF</a></p><details><summary>Vezi rezolvarea explicată</summary><p><b>Pasul 1.</b> Înlocuim z cu valoarea sa și reducem termenii imaginari din paranteză.</p><div class="formula-box">\[z-2i=3+i-2i=3-i\]</div><p><b>Pasul 2.</b> Observăm că avem un produs cu conjugatul. Aplicăm diferența de pătrate.</p><div class="formula-box">\[(3+i)(3-i)=9-i^2=9+1=10\]</div><p><b>Ce scrii pe foaia de examen:</b></p><div class="formula-box">\[\begin{aligned}z(z-2i)&amp;=(3+i)(3-i)\\&amp;=3^2-i^2=9+1=10\end{aligned}\]</div></details><details><summary>Vezi baremul (5p)</summary><p>Transformarea produsului în \(3^2-i^2\) <span class="points">· 3p</span></p><p>Rezultatul \(10\) <span class="points">· 2p</span></p><p class="muted">Punctaj conform baremului oficial.</p></details><div class="score-row" data-id="2023-iunie"><label><input type="checkbox"/> Am rezolvat</label><label>Punctaj: <select aria-label="Punctaj Iunie 2023 · Varianta 1"><option value="">—</option></select></label></div></article>
+<p class="muted" id="official-progress" role="status"></p></section>
+<section id="antrenament"><div class="eyebrow">04 · Exersează</div><h2>Antrenament</h2><p class="muted">Exerciții originale Formula X. Arhiva integrală a exercițiilor oficiale 2020–2027 nu a fost încă importată.</p><div id="practice"></div></section>
+<section id="test"><div class="eyebrow">05 · Verifică</div><h2>Test final</h2><p>Rezolvă fără indicii, apoi verifică rezultatul.</p><div id="quiz"></div><button class="btn primary" id="grade" type="button">Verifică testul</button><p class="feedback" id="result" role="status"></p><div class="progress"><span id="bar"></span></div></section></main>
+<footer>Formula X · Numere complexe. Punctajele exercițiilor oficiale se păstrează local în browser, nu în cont. Formulele KaTeX se încarcă prin internet.</footer><script>
+const practice = [{"q": "Care este partea imaginară a lui \\(z=7-5i\\)?", "a": -5, "h": "Caută coeficientul lui i, cu semn.", "s": "\\(\\operatorname{Im}(z)=-5\\)."}, {"q": "Calculează \\(i^{38}\\).", "a": -1, "h": "Împarte 38 la 4 și păstrează restul.", "s": "\\(38=4\\cdot9+2\\), deci \\(i^{38}=i^2=-1\\)."}, {"q": "Care este partea imaginară a sumei \\((3+4i)+(2-7i)\\)?", "a": -3, "h": "Adună coeficienții lui i.", "s": "\\((3+4i)+(2-7i)=5-3i\\)."}, {"q": "Determină partea reală a produsului \\((2+i)(3-4i)\\).", "a": 10, "h": "Desfă parantezele și folosește \\(i^2=-1\\).", "s": "\\((2+i)(3-4i)=6-8i+3i-4i^2=10-5i\\)."}, {"q": "Calculează \\(|-5+12i|\\).", "a": 13, "h": "Aplică formula modulului.", "s": "\\(\\sqrt{25+144}=13\\)."}, {"q": "Calculează \\((4+3i)(4-3i)\\).", "a": 25, "h": "Folosește produsul cu conjugatul.", "s": "\\(16-9i^2=25\\)."}, {"q": "Determină partea imaginară a lui \\(\\frac{2+4i}{1+i}\\).", "a": 1, "h": "Amplifică cu conjugatul numitorului.", "s": "\\(\\frac{(2+4i)(1-i)}{2}=\\frac{6+2i}{2}=3+i\\)."}, {"q": "Dacă \\((a+bi)(1+i)=6\\), determină a.", "a": 3, "h": "Egalăm părțile reale și imaginare.", "s": "\\(a-b=6\\), \\(a+b=0\\), deci \\(a=3\\)."}, {"q": "Care este partea reală a lui \\((2+3i)^2\\)?", "a": -5, "h": "Nu uita termenul din mijloc și pătratul lui i.", "s": "\\((2+3i)^2=4+12i-9=-5+12i\\)."}, {"q": "Determină partea reală comună a rădăcinilor ecuației \\(z^2-6z+13=0\\).", "a": 3, "h": "Calculează discriminantul.", "s": "\\(\\Delta=-16\\), deci \\(z_{1,2}=3\\pm2i\\)."}];
+const quiz = [{"q": "Calculează \\(i^{100}\\).", "a": 1, "s": "\\(100=4\\cdot25\\), deci rezultatul este 1."}, {"q": "Partea reală a lui \\((1+2i)(3-i)\\) este:", "a": 5, "s": "Produsul este \\(5+5i\\)."}, {"q": "Calculează \\(|8-15i|\\).", "a": 17, "s": "\\(\\sqrt{64+225}=17\\)."}, {"q": "Partea imaginară a lui \\(\\frac{1+3i}{1-i}\\) este:", "a": 2, "s": "\\(\\frac{-2+4i}{2}=-1+2i\\)."}, {"q": "Pentru \\(z=2-i\\), calculează \\(z\\overline z\\).", "a": 5, "s": "\\(2^2+(-1)^2=5\\)."}];
+
+const rows=[...document.querySelectorAll('.score-row')];const key='fx-complex-score-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{};function updateScores(){let done=0,scored=0,points=0;rows.forEach(row=>{const c=row.querySelector('input'),s=row.querySelector('select');if(c.checked){done++;if(s.value!==''){scored++;points+=Number(s.value)}}saved[row.dataset.id]={done:c.checked,score:s.value};});try{localStorage.setItem(key,JSON.stringify(saved))}catch{};document.getElementById('official-progress').textContent=done+' din '+rows.length+' exerciții oficiale bifate · '+points+' din '+(scored*5)+' puncte evaluate.'}rows.forEach(row=>{const c=row.querySelector('input'),s=row.querySelector('select');for(let i=0;i<=5;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'p';s.append(o)}const v=saved[row.dataset.id];if(v){c.checked=!!v.done;s.value=v.score??''}c.onchange=()=>{if(!c.checked)s.value='';updateScores()};s.onchange=()=>{if(s.value!=='')c.checked=true;updateScores()}});updateScores();
+    function numeric(v){
+      const t = v.trim().replace(',', '.');
+      return t !== '' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN;
+    }
+
+    function renderPractice(items, root, mode){
+      items.forEach((item, i) => {
+        const box = document.createElement('article');
+        box.className = 'practice-item';
+        const id = (mode === 'practice' ? 'p' : 'q') + i;
+        box.innerHTML = '<h3>Exercițiul ' + (i + 1) + '</h3>' +
+          '<p>' + item.q + '</p>' +
+          '<label for="' + id + '">Răspuns: </label> ' +
+          '<input id="' + id + '" inputmode="decimal" autocomplete="off">' +
+          '<p class="feedback" aria-live="polite"></p>';
+
+        if(mode === 'practice'){
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.type = 'button';
+          btn.textContent = 'Verifică';
+          btn.onclick = () => {
+            const input = box.querySelector('input');
+            const f = box.querySelector('.feedback');
+            const v = numeric(input.value);
+            const ok = v === item.a;
+            f.className = 'feedback ' + (ok ? 'good' : 'bad');
+            if(!Number.isFinite(v)){
+              f.textContent = 'Introdu un număr.';
+            } else {
+              f.textContent = ok ? 'Corect! ' + item.s : 'Mai încearcă sau consultă indiciul.';
+              renderFormulas(f);
+            }
+          };
+          box.appendChild(btn);
+
+          const hint = document.createElement('details');
+          hint.innerHTML = '<summary>Indiciu</summary><p>' + item.h + '</p>';
+          box.appendChild(hint);
+
+          const sol = document.createElement('details');
+          sol.innerHTML = '<summary>Vezi rezolvarea</summary><p>' + item.s + '</p>';
+          box.appendChild(sol);
+        }
+        root.appendChild(box);
+      });
+    }
+
+    renderPractice(practice, document.getElementById('practice'), 'practice');
+    renderPractice(quiz, document.getElementById('quiz'), 'quiz');
+
+    document.getElementById('grade').addEventListener('click', () => {
+      let score = 0;
+      quiz.forEach((item, i) => {
+        const input = document.getElementById('q' + i);
+        const feedback = input.parentElement.querySelector('.feedback');
+        const ok = numeric(input.value) === item.a;
+        if(ok) score++;
+        feedback.className = 'feedback ' + (ok ? 'good' : 'bad');
+        feedback.textContent = (ok ? 'Corect. ' : 'De revăzut. ') + item.s;
+        renderFormulas(feedback);
+      });
+      document.getElementById('result').textContent = score + ' din ' + quiz.length + ' răspunsuri corecte.';
+      document.getElementById('bar').style.width = (score / quiz.length * 100) + '%';
+    });
+
+    function renderFormulas(root){
+      if(typeof renderMathInElement !== 'function') return;
+      renderMathInElement(root, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false
+      });
+    }
+    document.addEventListener('DOMContentLoaded', ()=>renderFormulas(document.body));
+  </script></body></html>
