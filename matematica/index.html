@@ -37,7 +37,15 @@
 .lesson .fx-worked-steps .formula{overflow-x:auto!important;text-align:center}
 .lesson .svgframe{margin:10px 0 18px!important}
 @media(max-width:520px){.lesson .fx-formula-card{padding:12px!important}.lesson .fx-formula-card .formula{padding:10px 5px!important}.lesson .fx-formula-card .katex{font-size:1em!important}}
-.fx-reveal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.fx-reveal-actions .btn{font-size:13px;font-weight:650;padding:9px 12px}@media(max-width:520px){.fx-reveal-actions .btn{width:100%;text-align:center}}</style></head>
+.fx-reveal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.fx-reveal-actions .btn{font-size:13px;font-weight:650;padding:9px 12px}@media(max-width:520px){.fx-reveal-actions .btn{width:100%;text-align:center}}</style><style id="fx-native-fraction-css">
+.fx-stacked-frac{display:inline-flex!important;vertical-align:middle;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;line-height:1.28;white-space:nowrap;margin:.15em .12em;font-family:"Cambria Math","Times New Roman",serif;font-weight:400;font-size:1.1em;color:inherit}
+.fx-stacked-frac>.fx-frac-num,.fx-stacked-frac>.fx-frac-den{display:block;padding:.08em .23em}
+.fx-stacked-frac>.fx-frac-num{border-bottom:1.5px solid currentColor}
+.fx-stacked-frac .fx-stacked-frac{font-size:.87em}
+.lesson .worked h3,.lesson .exercise h3,.lesson .quiz legend{line-height:1.8!important}
+.lesson .worked .answer .fx-stacked-frac{font-size:1.35em}
+.lesson .fx-worked-steps li p{line-height:1.75!important}
+</style></head>
 <body><header class="top"><a href="/" class="brand">FORMULA <b>X</b></a><nav><a href="/#cont">Contul meu</a> · <a href="/#teste">Teste BAC</a></nav></header>
 <section class="hero" hidden><div class="wrap"><div class="eyebrow">Biblioteca de studiu · Matematică</div><h1>Biblioteca de matematică</h1><p>Alege profilul, subiectul de BAC și capitolul.</p></div></section>
 <main class="wrap"><div id="status" role="status" class="loading">Se verifică sesiunea…</div>
@@ -173,6 +181,91 @@ const visualShort = {
  'determinanti':['Înmulțești pe diagonala principală, apoi scazi produsul diagonalei secundare.','Dezvolți după prima linie, cu semnele plus, minus, plus.','Folosești aceste reguli ca să eviți calcule inutile.']
 };
 
+
+/* Native vertical fractions, including in prose and legacy database content.
+   No network/font dependency; only text nodes are transformed. */
+const fxFractionChars=/[\p{L}\p{N}₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵃᵇᵘᵛᵏ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾'′″√∛∜∞π∂!.,^]/u;
+const fxBrackets={'(':')','[':']','{':'}'};
+const fxFunctions=/^(?:sin|cos|tg|ctg|ln|log|arcsin|arccos|arctg|arcctg)(?:[₀₁₂₃₄₅₆₇₈₉ₐₓₑ²³])?$/u;
+function fxAtom(str,index,dir){
+ let i=index;
+ while(i>=0&&i<str.length&&/\s/u.test(str[i]))i+=dir;
+ if(i<0||i>=str.length)return null;
+ const first=i;
+ const matchGroup=(start,d)=>{
+  const stack=[];const opening=d===1?Object.keys(fxBrackets):Object.values(fxBrackets);
+  const close=d===1?Object.values(fxBrackets):Object.keys(fxBrackets);
+  for(let k=start;k>=0&&k<str.length;k+=d){
+   const ch=str[k],p=opening.indexOf(ch),q=close.indexOf(ch);
+   if(p>=0)stack.push(close[p]);
+   else if(q>=0){if(stack.pop()!==ch)return null;if(!stack.length)return k;}
+  }return null
+ };
+ const groupStarts=dir===1?Object.keys(fxBrackets):Object.values(fxBrackets);
+ if(groupStarts.includes(str[i])){
+  const end=matchGroup(i,dir);if(end===null)return null;i=end+dir;
+  // Include a contiguous coefficient/function before a parenthesized numerator.
+  if(dir===-1)while(i>=0&&fxFractionChars.test(str[i])&&str[i]!=='.'&&str[i]!==',')i--;
+ }else{
+  while(i>=0&&i<str.length&&fxFractionChars.test(str[i])){
+   if((str[i]==='.'||str[i]===',')&&!( /\d/.test(str[i-1]||'')&&/\d/.test(str[i+1]||'')))break;
+   i+=dir;
+  }
+  if(i===first)return null;
+  if(dir===1&&groupStarts.includes(str[i])){
+   const tok=str.slice(first,i);
+   if(/^(?:√|∛|∜|[a-zA-Z]|\d+|sin|cos|tg|ctg|ln|log)$/u.test(tok)){
+    const end=matchGroup(i,dir);if(end!==null)i=end+dir;
+   }
+  }
+  // Trigonometric expressions may have a space before their argument.
+  if(dir===1&&fxFunctions.test(str.slice(first,i))){
+   const arg=fxAtom(str,i,1);if(arg)i=arg.end;
+  }else if(dir===-1){
+   const prev=str.slice(0,i+1).match(/(?:^|[^\p{L}])((?:sin|cos|tg|ctg|ln|log|arcsin|arccos|arctg|arcctg)[²³]?)\s+$/u);
+   if(prev)i-=prev[1].length+(prev[0].length-prev[0].trimEnd().length);
+  }
+ }
+ const start=dir===1?first:i+1,end=dir===1?i:first+1;
+ return start<end?{start,end,text:str.slice(start,end)}:null
+}
+function fxFractionParts(str){
+ const parts=[];let cursor=0;
+ for(let slash=0;slash<str.length;slash++){
+  if(str[slash]!=='/')continue;
+  const left=fxAtom(str,slash-1,-1),right=fxAtom(str,slash+1,1);
+  if(!left||!right||left.start<cursor)continue;
+  const a=left.text,b=right.text;
+  // Keep profile labels, URLs, ordinary prose and calendar dates as text.
+  if(/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(a)&&/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(b))continue;
+  if(/^(?:https?|www)$/i.test(a)||/^\d{1,2}$/.test(a)&&/^\d{1,2}\/\d{4}/.test(str.slice(right.start)))continue;
+  if(/^\p{L}{4,}$/u.test(a)&&/^\p{L}{4,}$/u.test(b)&&!/(?:sin|cos|tg|ctg|log|opusă|ipotenuză|alăturată)/u.test(a+'/'+b))continue;
+  parts.push(str.slice(cursor,left.start),{a,b});cursor=right.end;slash=right.end-1;
+ }
+ if(!parts.length)return null;
+ parts.push(str.slice(cursor));return parts;
+}
+function fxFractionContent(parent,str,depth=0){
+ const parts=depth<8?fxFractionParts(str):null;
+ if(!parts){parent.append(document.createTextNode(str));return}
+ for(const part of parts){
+  if(typeof part==='string'){parent.append(document.createTextNode(part));continue}
+  const frac=document.createElement('span');frac.className='fx-stacked-frac';frac.setAttribute('role','math');frac.setAttribute('aria-label',part.a+' supra '+part.b);
+  const numerator=document.createElement('span'),denominator=document.createElement('span');
+  numerator.className='fx-frac-num';denominator.className='fx-frac-den';
+  fxFractionContent(numerator,part.a,depth+1);fxFractionContent(denominator,part.b,depth+1);
+  frac.append(numerator,denominator);parent.append(frac);
+ }
+}
+function fxStackFractions(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+ while(walker.nextNode()){
+  const n=walker.currentNode;
+  if(n.nodeValue.includes('/')&&!n.parentElement.closest('.katex,.fx-stacked-frac,script,style,svg,button,a,textarea,select,.eyebrow,.fx-source-note'))nodes.push(n)
+ }
+ for(const n of nodes){if(!fxFractionParts(n.nodeValue))continue;const frag=document.createDocumentFragment();fxFractionContent(frag,n.nodeValue);n.replaceWith(frag)}
+}
+
 async function open(l){if(!user)return;const ticket=++epoch;status('Se deschide lecția…');const r=await sb.from('fx_math_lessons_v1').select('body').eq('slug',l.slug).single();if(ticket!==epoch)return;if(r.error||!r.data){status('Lecția nu a putut fi deschisă.');return}status('');active=l;$('catalog').hidden=true;const a=$('lesson');a.replaceChildren();a.hidden=false;a.append(button('← '+groupChapter(l),back,true));append(a,'div',subjectTitle(subjectOf(l))+' / '+groupChapter(l),'eyebrow');append(a,'h1',l.title);const b=r.data.body;
 
 const safeMath=(node,tex,display=false)=>{if(typeof tex!=='string'||!tex.trim())return;const show=()=>{if(!node.isConnected)return;if(window.katex){try{window.katex.render(tex,node,{displayMode:display,throwOnError:true,trust:false,strict:'warn'});}catch(e){console.warn('Formula X: formula could not be rendered',e.message)}}};if(window.katex)show();else if(document.readyState!=='complete')window.addEventListener('load',show,{once:true})};
@@ -208,8 +301,8 @@ const limitExamples=[
 ];
 const solved=(b.examples||[]).map(ex=>{
  if(l.slug!=='limite-siruri')return ex;
- if(ex.question==='Calculează lim (3n²−n)/(2n²+5).')return {...ex,...limitExamples[0]};
- if(ex.question==='Calculează lim (√(n²+n)−n).')return {...ex,...limitExamples[1]};
+ if(/3n²[−-]n/.test(ex.question)&&/2n²\+5/.test(ex.question))return {...ex,...limitExamples[0]};
+ if(/√\(n²\+n\)/.test(ex.question))return {...ex,...limitExamples[1]};
  return ex
 });
 function worked(ex,idx,parent){const card=append(parent,'article',undefined,'worked');append(card,'p',ex.source||'Exemplu de antrenament','fx-source-note');if(ex.source_url&&/^\/matematica\/[a-z0-9-]+\.pdf$/.test(ex.source_url)){const link=append(card,'a','Subiectul original (PDF)','fx-source-link');link.href=ex.source_url;link.target='_blank';link.rel='noopener'}
@@ -229,10 +322,11 @@ function worked(ex,idx,parent){const card=append(parent,'article',undefined,'wor
 solved.forEach((ex,i)=>worked(ex,i,examples));if(!solved.length)append(examples,'p','Nu există încă exemple pentru această lecție.','note');examples.append(button('Încearcă singur →',()=>switchStep(2)));
 append(practice,'h2','Lucrează singur');append(practice,'p','Încearcă înainte de a deschide rezolvarea.','note');for(const [i,ex] of (b.exercises||[]).entries()){const card=append(practice,'div',undefined,'exercise');append(card,'span','Exercițiul '+(i+1),'fx-source-note');line(card,'h3',ex.question,undefined,ex.question_tex);const d=append(card,'details');append(d,'summary','Vezi rezolvarea');if(typeof ex.solution==='string'&&ex.solution.includes('\n')){const list=append(d,'ol',undefined,'fx-worked-steps');for(const step of ex.solution.split('\n').filter(Boolean))append(list,'li',step.replace(/^Pasul \d+\.\s*/,''))}else append(d,'p',ex.solution,'fx-exercise-solution');if(ex.solution_tex)formula(d,'',ex.solution_tex)}
 append(practice,'h2','Test de verificare');const form=append(practice,'form',undefined,'quiz');const live=append(form,'p','0 / '+b.quiz.length+' răspunsuri','fx-live-progress');live.setAttribute('aria-live','polite');const feedback=append(form,'p','','note');const questions=[];const selections=new Map();
-for(const [i,q] of b.quiz.entries()){const f=append(form,'fieldset');append(f,'legend',(i+1)+'. '+q.question);const options=[];for(const [j,o] of q.options.entries()){const label=append(f,'label');const input=el('input');input.type='radio';input.name='q'+i;input.value=j;input.required=true;label.append(input);line(label,'span',o,undefined,q.options_tex?.[j]);options.push(label);input.addEventListener('change',()=>{selections.set(i,j);const ok=j===q.answer;for(const [k,n] of options.entries()){n.classList.toggle('correct',k===q.answer);n.classList.toggle('incorrect',k===j&&!ok);n.querySelector('input').disabled=true}fb.textContent=(ok?'Corect. ':'Răspuns greșit. ')+q.explanation;live.textContent=selections.size+' / '+b.quiz.length+' răspunsuri';submit.disabled=selections.size!==b.quiz.length;})}const fb=append(f,'p','','feedback');fb.setAttribute('aria-live','polite');questions.push({f,options,fb})}
+for(const [i,q] of b.quiz.entries()){const f=append(form,'fieldset');append(f,'legend',(i+1)+'. '+q.question);const options=[];for(const [j,o] of q.options.entries()){const label=append(f,'label');const input=el('input');input.type='radio';input.name='q'+i;input.value=j;input.required=true;label.append(input);line(label,'span',o,undefined,q.options_tex?.[j]);options.push(label);input.addEventListener('change',()=>{selections.set(i,j);const ok=j===q.answer;for(const [k,n] of options.entries()){n.classList.toggle('correct',k===q.answer);n.classList.toggle('incorrect',k===j&&!ok);n.querySelector('input').disabled=true}fb.textContent=(ok?'Corect. ':'Răspuns greșit. ')+q.explanation;fxStackFractions(fb);live.textContent=selections.size+' / '+b.quiz.length+' răspunsuri';submit.disabled=selections.size!==b.quiz.length;})}const fb=append(f,'p','','feedback');fb.setAttribute('aria-live','polite');questions.push({f,options,fb})}
 const submit=el('button','Salvează rezultatul în cont','btn');submit.type='submit';submit.disabled=true;form.append(submit);const reset=button('Reia testul',()=>{selections.clear();for(const {options,fb} of questions){fb.textContent='';for(const n of options){n.classList.remove('correct','incorrect');const i=n.querySelector('input');i.checked=false;i.disabled=false}}feedback.textContent='';live.textContent='0 / '+b.quiz.length+' răspunsuri';submit.disabled=true},true);reset.classList.add('fx-reset-quiz');form.append(reset);
 form.onsubmit=async ev=>{ev.preventDefault();if(!user||active?.slug!==l.slug||selections.size!==b.quiz.length||!b.quiz.length)return;const score=b.quiz.reduce((n,q,i)=>n+(selections.get(i)===q.answer?1:0),0),pct=Math.round(100*score/b.quiz.length),old=progress.get(l.slug);submit.disabled=true;reset.disabled=true;const save={user_id:user.id,lesson_slug:l.slug,completed:!!old?.completed||pct>=70,score:Math.max(pct,old?.score||0),updated_at:new Date().toISOString()};try{const res=await sb.from('fx_math_progress_v1').upsert(save,{onConflict:'user_id,lesson_slug'});if(active?.slug===l.slug&&user){feedback.textContent='Rezultat: '+score+'/'+b.quiz.length+' ('+pct+'%). '+(res.error?'Nu s-a putut salva. Încearcă din nou.':(save.completed?'Progres salvat. Lecție parcursă!':'Progres salvat. Reia formulele și încearcă din nou.'));if(!res.error)progress.set(l.slug,save);submit.disabled=!res.error}}catch{feedback.textContent='Nu s-a putut salva. Încearcă din nou.';submit.disabled=false}finally{reset.disabled=false}};
 switchStep(0,false);
+fxStackFractions(a);
 const bar=append(a,'div',undefined,'bottom');bar.append(button('← Biblioteca',back,true));const chapterLessons=matching().filter(x=>subjectOf(x)===subjectOf(l)&&groupChapter(x)===groupChapter(l));const next=chapterLessons[chapterLessons.findIndex(x=>x.slug===l.slug)+1];if(next)bar.append(button('Următoarea lecție →',()=>open(next)));window.scrollTo(0,0)}
 function back(){++epoch;active=null;$('lesson').hidden=true;$('lesson').replaceChildren();$('catalog').hidden=false;status('');render();window.scrollTo(0,0)}
 $('profile').onchange=()=>{selectedSubject='';selectedChapter='';$('search').value='';try{if(user)localStorage.setItem('fx-math-profile-'+user.id,profile())}catch{}render()};$('search').oninput=render;$('retry').onclick=init;init().then(()=>{if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++epoch;clear();status('');$('gate').hidden=false}else if(event==='SIGNED_IN'&&session?.user?.id!==user?.id){setTimeout(init,0)}})});
