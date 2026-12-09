@@ -150,6 +150,8 @@ jobs:
         run: python scripts/temporary-mentor-visibility.py
       - name: Install Romanian-only editorial navigation and unified lesson library
         run: python scripts/install-editorial-romana.py
+      - name: Install Romanian-only public edition
+        run: python scripts/install-romana-edition.py
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
