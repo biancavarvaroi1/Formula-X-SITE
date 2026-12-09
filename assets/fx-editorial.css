@@ -64,3 +64,29 @@ body.fx-editorial{margin:0;line-height:1.55}
 .fx-editorial .fx-sitebar{align-items:flex-start}
 .fx-editorial .fx-sitebar nav{max-width:100%}
 }
+
+
+/* Edition 3 — one lesson navigation system, mobile-first. */
+.fx-catalog-tree{display:flex;flex-direction:column;gap:12px}
+.fx-catalog-tree>h2{font:700 clamp(23px,4.7vw,31px)/1.2 Georgia,serif;color:var(--fx-accent);margin:18px 0 6px}
+.fx-catalog-tree .fx-breadcrumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--fx-muted)}
+.fx-small-nav{background:var(--fx-white);border:1px solid var(--fx-line);color:var(--fx-accent);border-radius:7px;padding:8px 11px;font-weight:650;font-size:13px;cursor:pointer}
+.fx-chapter-tile{background:var(--fx-white);color:var(--fx-ink);width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--fx-line);border-radius:12px;padding:20px;cursor:pointer;min-height:78px}
+.fx-chapter-tile strong{display:block;color:var(--fx-accent);font:700 22px/1.3 Georgia,serif}
+.fx-tile-note{font-size:14px;color:var(--fx-muted);display:block;margin-top:5px}
+.fx-tile-arrow{color:var(--fx-accent);font-size:22px}
+.fx-chapter-tile:hover{border-color:var(--fx-accent)}
+.fx-math .hero,.fx-editorial .fx-editorial-head{background:transparent!important;padding-top:22px}
+.fx-math .hero h1{font-size:clamp(32px,6vw,48px)}
+.fx-math .lesson h1{font-size:clamp(28px,5vw,41px)}
+.fx-math .worked .fx-worked-steps{padding-left:22px}
+.fx-math .worked .fx-worked-steps li{font-size:16px;line-height:1.75;color:var(--fx-ink)}
+.fx-math .lesson .formula{font-size:clamp(16px,4.4vw,20px)}
+.fx-math .lesson .answer{font-size:17px}
+.fx-math .lesson .worked strong{font-size:17px;font-weight:650;line-height:1.55;display:block}
+.fx-math .lesson .warning{background:#fbf4e3;border-color:#b08b45}
+.fx-math .lesson .worked{padding:16px}
+.fx-math .lesson .quiz label{background:var(--fx-paper);font-weight:500}
+.fx-math .lesson .quiz legend{font-weight:650}
+.fx-math .lesson .bottom .btn{flex:1}
+@media(max-width:600px){.fx-chapter-tile{padding:16px;min-height:75px}.fx-chapter-tile strong{font-size:20px}.fx-tile-note{font-size:13px}.fx-math main.wrap{padding:14px 4% 45px}.fx-math .lesson{padding:14px}.fx-math .worked .fx-worked-steps li{font-size:15px}.fx-math .lesson .worked{padding:13px}.fx-math .lesson .bottom .btn{flex-basis:100%}}
