@@ -25,6 +25,8 @@ def strip_link(m):
 def homepage(s):
     if 'id="fx-romana-only-edition"' in s:return s
     s=decorate(s,'fx-editorial fx-romana-only')
+    s=re.sub(r'<title>[^<]*</title>','<title>Formula X · Română pentru BAC 2027</title>',s,count=1)
+    s=re.sub(r'(<meta name="description" content=")[^"]*(">)',r'\1Pregătire la Limba și literatura română cu Bianca Varvaroi. Lecții, eseuri, teste și progres personal pentru BAC 2027.\2',s,count=1)
     s=re.sub(r'<a\b[^>]*(?:id="nav-[^"]+"|onclick="deschideTesteMaterie[^"]+")[^>]*>[^<]*</a>',strip_link,s)
     s=require_replace(s,'<a id="nav-teste" onclick="schimbaPagina(\'teste\')">Teste</a>','<a href="/biblioteca/">Lecții</a><a id="nav-teste" onclick="schimbaPagina(\'teste\')">Teste BAC</a>')
     s=re.sub(r'<div class="hero-subjects-list">[\s\S]*?</div>','<div class="hero-subjects-list">Limba și literatura română · cu Bianca Varvaroi</div>',s,count=1)
@@ -42,14 +44,15 @@ def homepage(s):
     s=re.sub(r'<div id="fx-math-account-link"[^>]*>[\s\S]*?</div>','',s)
     s=re.sub(r'<a id="fx-math-(?:account|library)-link"[^>]*>[\s\S]*?</a>','',s)
     s=require_replace(s,'function schimbaPagina(pagina, actualizeazaURL = true) {','function schimbaPagina(pagina, actualizeazaURL = true) {\n    if (["mate","bio","fizica","chimie","geo","logica"].includes(pagina)) pagina="romana";')
-    s=require_replace(s,"function testeDinCategoriaCurenta() {\n    if (modBibliotecaTeste === 'istoric') return TESTE_ANTRENAMENT.filter(test => Number(test.an) <= 2026);\n    return TESTE_ANTRENAMENT;\n  }","function testeDinCategoriaCurenta() {\n    return TESTE_ANTRENAMENT.filter(test => test.materie === 'romana' && (modBibliotecaTeste !== 'istoric' || Number(test.an) <= 2026));\n  }")
+    s=require_replace(s,'function testeDinCategoriaCurenta() {',"function testeDinCategoriaCurenta() { return fxOriginalCategoryTests().filter(t=>t?.materie==='romana'); }\n  function fxOriginalCategoryTests() {")
     s=require_replace(s,"const materieTinta = materiiPermise.has(materie) ? materie : 'toate';","const materieTinta = 'romana';")
     # Keep stored test history, but expose only Romanian tests in public and student workflows.
-    s=require_replace(s,"return Array.isArray(TESTE_ANTRENAMENT) ? TESTE_ANTRENAMENT : [];","return Array.isArray(TESTE_ANTRENAMENT) ? TESTE_ANTRENAMENT.filter(t=>t?.materie==='romana') : [];")
-    s=require_replace(s,"{ key:'ea', probe:'Proba E.a', label:'Limba și literatura română', matter:'romana', tests:romana },\n      { key:'ec', probe:'Proba E.c', label:compulsoryLabel, matter:compulsoryMatter, tests:compulsory },\n      { key:'ed', probe:'Proba E.d', label:optionalLabel, matter:profile.optional_subject || '', tests:optional }","{ key:'ea', probe:'Proba E.a', label:'Limba și literatura română', matter:'romana', tests:romana }")
+    s=require_replace(s,'function allTests() {',"function allTests() { return fxOriginalAllTests().filter(t=>t?.materie==='romana'); }\n  function fxOriginalAllTests() {")
+    s=require_replace(s,'function bacSubjectBuckets(relevantTests) {',"function bacSubjectBuckets(relevantTests) { return fxOriginalBuckets(relevantTests).filter(b=>b.matter==='romana'); }\n  function fxOriginalBuckets(relevantTests) {")
     s=s.replace('Configurează profilul, specializarea și proba E.d, apoi urmărește separat progresul la cele trei probe scrise relevante pentru examenul de bacalaureat. Toată arhiva rămâne disponibilă, iar rezultatele tale sunt păstrate în cont.','Alege profilul tău și urmărește progresul la Limba și literatura română. Rezultatele tale sunt păstrate în cont.')
     # Hide optional subject UI but preserve its value and existing profile validation.
     # Do not mutate historical profile data or change required-field behavior.
+    s=s.replace("return [main, spec, optional, profile.bac_year", "return [main, spec, profile.bac_year")
     s=s.replace('Toate testele din arhivă rămân vizibile;','Toate testele de Română din arhivă rămân vizibile;')
     s=s.replace('579 variante organizate pe materie, an și sesiune','Variante de Română organizate pe an și sesiune')
     # replace stale static lesson cards with the one authoritative catalog
@@ -79,9 +82,9 @@ for base in ('materii','teste','lectii'):
         folder=Path(base)/root
         if folder.is_dir():
             for p in folder.rglob('*.html'):redirect_page(p,'/#teste' if base=='teste' else '/#romana')
-for filename in ('teste/index.html','modele-2027/index.html','romana/index.html','assets/index.html'):
+for filename in ('teste/index.html','modele-2027/index.html','romana/index.html','assets/index.html','lectii/romana/index.html'):
     p=Path(filename)
-    if p.exists():redirect_page(p,'/#teste' if filename.startswith(('teste','modele-2027')) else '/#romana')
+    if p.exists():redirect_page(p,'/biblioteca/' if filename=='lectii/romana/index.html' else '/#teste' if filename.startswith(('teste','modele-2027')) else '/#romana')
 # Preserve separate generic course editor for staff; its public catalogue is Romanian only.
 p=Path('cursuri/index.html');s=p.read_text(encoding='utf-8')
 s=re.sub(r'<select id="subject">[\s\S]*?</select>','<select id="subject"><option value="romana">Română</option></select>',s,count=1)
@@ -91,6 +94,7 @@ s=s.replace('<h2>Biblioteca de cursuri</h2>','<h2>Administrarea bibliotecii</h2>
 p.write_text(s,encoding='utf-8')
 # Unified appearance and direct return navigation for protected literature lessons.
 for p in Path('lectii/romana').glob('*.html'):
+    if p.name=='index.html':continue
     s=p.read_text(encoding='utf-8')
     s=decorate(s,'fx-editorial fx-lesson-editorial')
     if 'id="fx-editorial-return"' not in s:
@@ -103,11 +107,17 @@ s=s.replace('<nav><a href="/#cont">Contul meu</a> · <a href="/#teste">Teste BAC
 s=s.replace('Lecțiile sunt disponibile în contul Formula X. Folosește contul pe care îl ai deja sau creează unul.','Secțiunea este rezervată previzualizării private. Conectează-te cu contul de profesor autorizat.')
 s=s.replace('Conectare / înregistrare','Conectare')
 anchor="user=data.user;try{"
-if anchor in s and 'fxPrivatePreviewStaff' not in s:
+if 'fxPrivatePreviewStaff' not in s:
+    assert anchor in s, 'Mathematics private-preview gate anchor missing'
     s=s.replace(anchor,"user=data.user;const fxPrivatePreviewStaff=await sb.from('staff_accounts').select('user_id,display_name,subject').eq('user_id',user.id).maybeSingle();if(ticket!==epoch)return;if(fxPrivatePreviewStaff.error||fxPrivatePreviewStaff.data?.subject!=='romana'||String(fxPrivatePreviewStaff.data?.display_name||'').trim().toLowerCase()!=='bianca varvaroi'){clear();status('Această secțiune este momentan indisponibilă.');return}try{",1)
 s=s.replace('const a=el(\'section\',undefined,\'chapter\');append(a,\'div\',','const a=el(\'details\',undefined,\'chapter\');a.open=!!q;const summary=append(a,\'summary\');append(summary,\'div\',')
 s=s.replace("append(a,'h3',list[0].chapter);append(a,'p',list.length+' lecții','note');","append(summary,'h3',list[0].chapter);append(summary,'p',list.length+' lecții','note');")
 p.write_text(s,encoding='utf-8')
+# Redirect the older dynamic models shortcut to the Romanian archive.
+p=Path('assets/bac2027-link.js')
+if p.exists():
+    s=p.read_text(encoding='utf-8').replace("a.href='/modele-2027/';","a.href='/teste/romana/';").replace('toate testele BAC 2027','testele de Română').replace('Teste BAC 2027 — subiecte și bareme PDF','Teste de Română · subiecte și bareme PDF')
+    p.write_text(s,encoding='utf-8')
 # Keep the subject resource entry and Romanian test pages in the same visual palette.
 for p in [Path('materii/romana/index.html'),*Path('teste/romana').rglob('*.html')]:
     if p.exists():
@@ -130,6 +140,11 @@ if p.exists():
         if any(x in SUBJECTS for x in parts) or 'modele-2027' in parts:root.remove(node)
     tree.write(p,encoding='utf-8',xml_declaration=True)
 # Syntax verification for the new independent browser scripts and page code.
+home=Path('index.html').read_text(encoding='utf-8')
+assert 'id="nav-mate"' not in home and 'id="nav-bio"' not in home and 'fxOriginalCategoryTests().filter' in home
+assert 'fxOriginalAllTests().filter' in home and 'fxOriginalBuckets(relevantTests).filter' in home
+assert 'fxPrivatePreviewStaff' in Path('matematica/index.html').read_text(encoding='utf-8')
+assert 'href="/biblioteca/"' in home
 for p in ('biblioteca/index.html','matematica/index.html'):
     s=Path(p).read_text(encoding='utf-8')
     scripts=re.findall(r'<script>\s*([\s\S]*?)</script>',s)
