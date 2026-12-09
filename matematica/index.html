@@ -32,6 +32,7 @@ user=data.user;try{const saved=localStorage.getItem('fx-math-profile-'+user.id);
 const [ls,ps]=await Promise.all([sb.from('fx_math_lessons_v1').select('slug,title,chapter,grade,profiles,sort_order,summary').order('sort_order'),sb.from('fx_math_progress_v1').select('lesson_slug,completed,score').eq('user_id',user.id)]);
 if(ticket!==epoch)return;if(ls.error||ps.error)throw Error('Biblioteca nu este încă activată sau nu poate fi încărcată. Reîncearcă mai târziu.');
 lessons=ls.data||[];progress=new Map((ps.data||[]).map(x=>[x.lesson_slug,x]));
+if(!lessons.length){status('Biblioteca de matematică este momentan în previzualizare privată. Accesul elevilor nu este încă disponibil.');$('catalog').hidden=true;return;}
 status('');$('catalog').hidden=false;render();
 }catch(e){if(ticket===epoch){clear();status(e.message);$('gate').hidden=false}}}
 function render(){const all=matching(),q=normalize($('search').value),visible=all.filter(l=>normalize(l.title+' '+l.chapter+' '+l.summary).includes(q));const done=all.filter(l=>progress.get(l.slug)?.completed).length,percent=all.length?Math.round(done/all.length*100):0;
