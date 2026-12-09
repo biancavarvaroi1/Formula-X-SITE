@@ -57,7 +57,12 @@ def homepage(s):
     s=s.replace('579 variante organizate pe materie, an și sesiune','Variante de Română organizate pe an și sesiune')
     # replace stale static lesson cards with the one authoritative catalog
     pat=r'<section class="light-card fx-course-library"[^>]*>[\s\S]*?</section>'
-    s,n=re.subn(pat,SHORTCUT,s,count=1);assert n==1,'Old Romanian lesson cards not found'
+    s,n=re.subn(pat,SHORTCUT,s,count=1)
+    if n==0:
+        # Some release builds already use a different catalogue wrapper.
+        # Keep its access logic intact and provide the canonical library shortcut.
+        anchor='<div id="view-romana" class="page-view">'
+        s=require_replace(s,anchor,anchor+SHORTCUT)
     s=require_replace(s,'<section class="home-program-section"',SHORTCUT+'<section class="home-program-section"')
     anchor='<section id="fx-account-hero" class="fx-account-hero" hidden>'
     s=require_replace(s,anchor,anchor+'<div class="fx-account-library-actions">'+LIB+PRIVATE+'</div>')
@@ -90,6 +95,7 @@ p=Path('cursuri/index.html');s=p.read_text(encoding='utf-8')
 s=re.sub(r'<select id="subject">[\s\S]*?</select>','<select id="subject"><option value="romana">Română</option></select>',s,count=1)
 s=re.sub(r'<section style="margin:14px auto;padding:16px;background:#eaf6f5[^>]*>[\s\S]*?</section>','',s)
 s=decorate(s,'fx-editorial fx-course-editorial')
+s=s.replace('</body>','<script defer src="/assets/fx-library-redirect.js?v=1"></script></body>',1)
 s=s.replace('<h2>Biblioteca de cursuri</h2>','<h2>Administrarea bibliotecii</h2><p><a href="/biblioteca/">Biblioteca elevilor →</a></p>')
 p.write_text(s,encoding='utf-8')
 # Unified appearance and direct return navigation for protected literature lessons.
