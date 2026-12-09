@@ -101,7 +101,8 @@ if p.exists():
     c=p.read_text(encoding="utf-8")
     c=re.sub(r'<section class="subject-group" data-group="(?!Română")[^"]+"[^>]*>[\s\S]*?</section>','',c)
     c=re.sub(r'(<select id="subject"[^>]*>)[\s\S]*?(</select>)',r'\1<option value="Română">Română</option>\2',c,count=1)
-    c=theme(c)
+    c=c.replace('Alege materia și profilul','Alege profilul').replace('Ex.: mate-info, fizică, real, logică…','Ex.: real, uman').replace('🎓 15 categorii de materii','Limba și literatura română').replace('id="total">35','id="total">2')
+    c=theme(c,"fx-models")
     write(p,c)
 # No public teacher preview links. The existing staff-account gate controls this link.
 p=Path("profesori/index.html")
@@ -112,8 +113,8 @@ c=c[:anchor.start()]+'<a id="fx-math-private-link" href="/matematica/" class="bt
 c=c.replace("</body>",'<script src="/assets/fx-math-private-nav.js" defer></script></body>',1)
 write(p,c)
 # Uniform lesson page typography and reliable return link, without touching lesson logic.
-for p in Path("lectii/romana").glob("*.html"):
-    if p.name=="index.html":continue
+for p in list(Path("lectii/romana").glob("*.html")) + [Path("cursuri/lectie.html")]:
+    if p.name=="index.html" or not p.exists():continue
     c=theme(p.read_text(encoding="utf-8"),"fx-lesson-editorial")
     if 'class="fx-editorial-return"' not in c:
         c=re.sub(r'(<body\b[^>]*>)',r'\1<div class="fx-editorial-return"><a href="/biblioteca/">← Biblioteca de lecții</a></div>',c,count=1,flags=re.I)
@@ -129,6 +130,21 @@ c=c.replace("const a=el('section',undefined,'chapter');","const a=el('details',u
 c=c.replace("append(a,'div','Clasa a ","append(heading,'div','Clasa a ")
 c=c.replace("append(a,'h3',list[0].chapter);append(a,'p',list.length+' lecții','note');","append(heading,'h3',list[0].chapter);append(heading,'p',list.length+' lecții','note');")
 write(p,c)
+
+# Apply the editorial styling to the other Roman­ian entry points.
+for name in ("materii/romana/index.html","teste/romana/index.html","preinscriere-bianca.html"):
+    p=Path(name)
+    if p.exists():
+        c=theme(p.read_text(encoding="utf-8"),"fx-resource")
+        write(p,c)
+# Remove unavailable subject landing pages from the public sitemap, but keep the
+# original repository content and all student progress untouched.
+p=Path("sitemap.xml")
+if p.exists():
+    c=p.read_text(encoding="utf-8")
+    c=re.sub(r'<url>(?:(?!</url>)[\s\S])*?<loc>https://formula-x\.ro/(?:materii/|teste/|lectii/)?(?:'+OTHER+r')(?:/[^<]*)?</loc>[\s\S]*?</url>','',c)
+    write(p,c)
+
 # Check every modified page's inline JavaScript where executable (ignore JSON-LD).
 for p in [home,Path("biblioteca/index.html"),Path("matematica/index.html")]:
     html=p.read_text(encoding="utf-8")
