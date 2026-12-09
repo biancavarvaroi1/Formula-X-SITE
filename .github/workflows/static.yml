@@ -148,6 +148,8 @@ jobs:
           python scripts/install-bianca-preinscrieri.py
       - name: Apply temporary public mentor visibility
         run: python scripts/temporary-mentor-visibility.py
+      - name: Install Romanian-only editorial navigation and unified lesson library
+        run: python scripts/install-editorial-romana.py
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
