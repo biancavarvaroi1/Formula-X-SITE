@@ -27,7 +27,7 @@ function render(){if(!core)return;const q=norm($('query').value),a=$('access').v
  function archive(){const p=elem('p','Lecțiile dedicate acestui capitol nu sunt încă publicate. Poți exersa din variantele oficiale.','fx-lib-status');const a=elem('a','Deschide subiectele BAC →','fx-editorial-btn');a.href='/#teste';root.append(p,a)}
  if(q){root.append(elem('h2','Rezultatele căutării'));if(filtered.length)cards(filtered);else root.append(elem('p','Nu există rezultate.','fx-lib-status'))}
  else if(!subject){root.append(elem('h2','Alege subiectul'));for(const s of ['I','II','III']){const n=filtered.filter(l=>category(l)[0]===s).length;tile(labels[s],desc[s]+' · '+n+' lecții',()=>nav(s))}}
- else if(!chapter){root.append(elem('h2',labels[subject]));for(const c of expected[subject]){const n=filtered.filter(l=>category(l)[0]===subject&&category(l)[1]===c).length;if(c!=='Alte materiale literare'||n)tile(c,n?n+' lecții':'Materiale de adăugat',()=>nav(subject,c))}}
+ else if(!chapter){root.append(elem('h2',labels[subject]));for(const c of expected[subject]){const list=filtered.filter(l=>category(l)[0]===subject&&category(l)[1]===c);const n=list.length;const direct=subject==='I'&&n===1;if(c!=='Alte materiale literare'||n)tile(c,direct?'Deschide lecția':n?n+' lecții':'Materiale de adăugat',()=>{if(direct){window.location.assign(core.lessonUrl(list[0].slug));return}nav(subject,c)})}}
  else {root.append(elem('h2',chapter));const list=filtered.filter(l=>category(l)[0]===subject&&category(l)[1]===chapter);if(list.length)cards(list);else archive()}
  $('status').textContent=loaded?filtered.length+' lecții în bibliotecă':'Catalogul complet nu s-a putut încărca. Poți deschide lecția demonstrativă.';
 }
