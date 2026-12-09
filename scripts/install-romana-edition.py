@@ -1,161 +1,121 @@
-"""Romanian-only public edition. Applied to Pages output, never to stored lesson data."""
+"""Build the multi-subject Formula X edition. Keep all stored data and access rules."""
 from pathlib import Path
 import re, subprocess, tempfile
-STYLE='<link rel="stylesheet" href="/assets/fx-editorial.css?v=2">'
-LIB='<a class="fx-editorial-btn" href="/biblioteca/">Deschide biblioteca →</a>'
-SHORTCUT='<section class="fx-quick-library"><div><strong>Biblioteca de Română</strong><p>Opere, eseuri, scheme și exerciții, organizate pe genuri literare.</p></div>'+LIB+'</section>'
-PRIVATE='<a class="fx-editorial-btn" id="fx-bianca-math-preview" href="/matematica/" hidden>Previzualizare privată · Matematică →</a>'
-SUBJECTS={'mate','matematica','bio','biologie','fizica','chimie','geo','geografie','logica','istorie','informatica','economie','filosofie','psihologie','sociologie'}
-def require_replace(s,a,b):
-    if a not in s: raise RuntimeError("Missing integration anchor: "+a[:100])
-    return s.replace(a,b,1)
+
+STYLE='<link rel="stylesheet" href="/assets/fx-editorial.css?v=4">'
+HUB='/biblioteca/'
+ROM='/biblioteca/romana/'
+MATH='/matematica/'
+def read(p): return Path(p).read_text(encoding='utf-8')
+def write(p,s):
+    p=Path(p);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding='utf-8')
 def decorate(s, classes):
-    if STYLE not in s: s=s.replace('</head>',STYLE+'</head>',1)
+    s=re.sub(r'<link\b[^>]*href="/assets/fx-editorial\.css(?:\?[^"]*)?"[^>]*>','',s)
+    s=s.replace('</head>',STYLE+'</head>',1)
     def body(m):
         tag=m.group()
         if 'class="' in tag:
             return re.sub(r'class="([^"]*)"',lambda n:'class="'+n[1]+' '+classes+'"',tag,count=1)
         return tag[:-1]+' class="'+classes+'">'
-    if not re.search(r'<body[^>]*\bfx-editorial\b',s): s=re.sub(r'<body\b[^>]*>',body,s,count=1,flags=re.I)
-    return s
-def strip_link(m):
-    s=m.group()
-    if any(re.search(r"(?:schimbaPagina\('|deschideTesteMaterie\(event, '|data-subject=\"|id=\"nav-)"+re.escape(k)+r"['\"]",s) for k in SUBJECTS):return ''
-    return s
-def homepage(s):
-    if 'id="fx-romana-only-edition"' in s:return s
-    s=decorate(s,'fx-editorial fx-romana-only')
-    s=re.sub(r'<title>[^<]*</title>','<title>Formula X · Română pentru BAC 2027</title>',s,count=1)
-    s=re.sub(r'(<meta name="description" content=")[^"]*(">)',r'\1Pregătire la Limba și literatura română cu Bianca Varvaroi. Lecții, eseuri, teste și progres personal pentru BAC 2027.\2',s,count=1)
-    s=re.sub(r'<a\b[^>]*(?:id="nav-[^"]+"|onclick="deschideTesteMaterie[^"]+")[^>]*>[^<]*</a>',strip_link,s)
-    s=require_replace(s,'<a id="nav-teste" onclick="schimbaPagina(\'teste\')">Teste</a>','<a href="/biblioteca/">Lecții</a><a id="nav-teste" onclick="schimbaPagina(\'teste\')">Teste BAC</a>')
-    s=re.sub(r'<div class="hero-subjects-list">[\s\S]*?</div>','<div class="hero-subjects-list">Limba și literatura română · cu Bianca Varvaroi</div>',s,count=1)
-    s=s.replace('Formula potrivită pentru BAC.','Româna, pe înțelesul tău.').replace('Program de Pregătire</span>','BAC 2027 · Pregătire online</span>')
-    s=s.replace('DESCOPERĂ PROGRAMUL &rarr;','Descoperă pregătirea →').replace('TRIMITE O CERERE','Trimite o cerere').replace('ȘEDINȚĂ GRATUITĂ 30 MIN','Ședință gratuită')
-    s=s.replace("onclick=\"deruleazaLaElement(document.getElementById('sectiune-materii'))\"","onclick=\"schimbaPagina('romana')\"")
-    s=s.replace('În această perioadă, înscrierile la pregătire sunt disponibile pentru Limba Română, cu Bianca Varvaroi. Resursele și testele pentru celelalte materii rămân accesibile.','Pregătire pentru proba scrisă de Limba și literatura română, cu Bianca Varvaroi.')
-    s=s.replace('Completezi formularul de înscriere pentru materia dorită, iar echipa Formula X revine cu detaliile de organizare.','Completezi formularul de înscriere la Română, iar Bianca revine cu detaliile de organizare.')
-    s=s.replace('Alegi materia</h3>','Descoperi cursul</h3>').replace('Selectezi disciplina la care ai nevoie de sprijin și intri direct în programul mentorului.','Vezi cum sunt organizate lecțiile, materialele și ședințele de pregătire.')
-    s=s.replace('Toate materiile disponibile','Limba și literatura română').replace('după materie, profil, an și sesiune','după profil, an și sesiune').replace('Toate materiile</option>','Română</option>')
-    s=s.replace('Alege Materia</h2>','Profesorul tău</h2>')
-    s=re.sub(r'<div class="card-mat[^"]*" onclick="schimbaPagina\(\'(?!romana\')([^\'"]+)\'\)">[\s\S]*?</div>', '',s)
-    # The old installer creates redundant mathematics links; hide/remove their entire wrappers.
-    s=re.sub(r'<section id="fx-math-home-link"[^>]*>[\s\S]*?</section>','',s)
-    s=re.sub(r'<div id="fx-math-account-link"[^>]*>[\s\S]*?</div>','',s)
-    s=re.sub(r'<a id="fx-math-(?:account|library)-link"[^>]*>[\s\S]*?</a>','',s)
-    s=require_replace(s,'function schimbaPagina(pagina, actualizeazaURL = true) {','function schimbaPagina(pagina, actualizeazaURL = true) {\n    if (["mate","bio","fizica","chimie","geo","logica"].includes(pagina)) pagina="romana";')
-    s=require_replace(s,'function testeDinCategoriaCurenta() {',"function testeDinCategoriaCurenta() { return fxOriginalCategoryTests().filter(t=>t?.materie==='romana'); }\n  function fxOriginalCategoryTests() {")
-    s=require_replace(s,"const materieTinta = materiiPermise.has(materie) ? materie : 'toate';","const materieTinta = 'romana';")
-    # Keep stored test history, but expose only Romanian tests in public and student workflows.
-    s=require_replace(s,'function allTests() {',"function allTests() { return fxOriginalAllTests().filter(t=>t?.materie==='romana'); }\n  function fxOriginalAllTests() {")
-    s=require_replace(s,'function bacSubjectBuckets(relevantTests) {',"function bacSubjectBuckets(relevantTests) { return fxOriginalBuckets(relevantTests).filter(b=>b.matter==='romana'); }\n  function fxOriginalBuckets(relevantTests) {")
-    s=s.replace('Configurează profilul, specializarea și proba E.d, apoi urmărește separat progresul la cele trei probe scrise relevante pentru examenul de bacalaureat. Toată arhiva rămâne disponibilă, iar rezultatele tale sunt păstrate în cont.','Alege profilul tău și urmărește progresul la Limba și literatura română. Rezultatele tale sunt păstrate în cont.')
-    # Hide optional subject UI but preserve its value and existing profile validation.
-    # Do not mutate historical profile data or change required-field behavior.
-    s=s.replace("return [main, spec, optional, profile.bac_year", "return [main, spec, profile.bac_year")
-    s=s.replace('Toate testele din arhivă rămân vizibile;','Toate testele de Română din arhivă rămân vizibile;')
-    s=s.replace('579 variante organizate pe materie, an și sesiune','Variante de Română organizate pe an și sesiune')
-    # replace stale static lesson cards with the one authoritative catalog
-    pat=r'<section class="light-card fx-course-library"[^>]*>[\s\S]*?</section>'
-    s,n=re.subn(pat,SHORTCUT,s,count=1)
-    if n==0:
-        # Some release builds already use a different catalogue wrapper.
-        # Keep its access logic intact and provide the canonical library shortcut.
-        anchor='<div id="view-romana" class="page-view">'
-        s=require_replace(s,anchor,anchor+SHORTCUT)
-    s=require_replace(s,'<section class="home-program-section"',SHORTCUT+'<section class="home-program-section"')
-    anchor='<section id="fx-account-hero" class="fx-account-hero" hidden>'
-    s=require_replace(s,anchor,anchor+'<div class="fx-account-library-actions">'+LIB+PRIVATE+'</div>')
-    s=s.replace('href="/modele-2027/"','href="/#teste"').replace('href="modele-2027/"','href="/#teste"').replace('href="teste/"','href="/teste/romana/"')
-    s=s.replace('</head>','<style id="fx-romana-only-edition">#view-mate,#view-bio,#view-fizica,#view-chimie,#view-geo,#view-logica,#fx-math-home-link,#fx-math-account-link,#fx-math-library-link,.tests-subject-side-btn:not([data-subject="romana"]):not([data-subject="toate"]){display:none!important}.fx-account-library-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}</style></head>',1)
-    s=s.replace('</body>','<script defer src="/assets/fx-private-preview-nav.js?v=1"></script></body>',1)
-    return s
+    return re.sub(r'<body\b[^>]*>',body,s,count=1,flags=re.I)
+def add_before(s,anchor,fragment):
+    if anchor not in s: raise RuntimeError('Missing integration anchor: '+anchor)
+    return s.replace(anchor,fragment+anchor,1)
 
-# Canonical homepage, plus legacy full-home copies if they remain reachable.
-p=Path('index.html');p.write_text(homepage(p.read_text(encoding='utf-8')),encoding='utf-8')
-# Old student course URL becomes the organized library. Preserve the teacher administration route.
-redirect='<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={url}"><title>Formula X</title></head><body><p><a href="{url}">Continuă către Formula X</a></p></body></html>'
-def redirect_page(p,url):
-    p.write_text(redirect.format(url=url),encoding='utf-8')
-# Only public subject pages are redirected; source and PDF files remain in the repo.
-for root in SUBJECTS-{'mate','bio','geo','matematica'}:
-    folder=Path(root)
-    if folder.is_dir():
-        for p in folder.rglob('*.html'):redirect_page(p,'/#romana')
-for base in ('materii','teste','lectii'):
-    for root in SUBJECTS:
-        folder=Path(base)/root
-        if folder.is_dir():
-            for p in folder.rglob('*.html'):redirect_page(p,'/#teste' if base=='teste' else '/#romana')
-for filename in ('teste/index.html','modele-2027/index.html','romana/index.html','assets/index.html','lectii/romana/index.html'):
-    p=Path(filename)
-    if p.exists():redirect_page(p,'/biblioteca/' if filename=='lectii/romana/index.html' else '/#teste' if filename.startswith(('teste','modele-2027')) else '/#romana')
-# Preserve separate generic course editor for staff; its public catalogue is Romanian only.
-p=Path('cursuri/index.html');s=p.read_text(encoding='utf-8')
-s=re.sub(r'<select id="subject">[\s\S]*?</select>','<select id="subject"><option value="romana">Română</option></select>',s,count=1)
-s=re.sub(r'<section style="margin:14px auto;padding:16px;background:#eaf6f5[^>]*>[\s\S]*?</section>','',s)
-s=decorate(s,'fx-editorial fx-course-editorial')
-s=s.replace('</body>','<script defer src="/assets/fx-library-redirect.js?v=1"></script></body>',1)
+# Existing editorial component layouts, with a coherent blue / gold system.
+css=read('assets/fx-editorial.css')
+colors={'#f8f6f2':'#f4f7fc','#fffdfa':'#ffffff','#342b32':'#10284d','#70646b':'#53677f','#70465a':'#173d83','#e4dcd8':'#d9e3f2','#f1e8eb':'#e7effd','#a68248':'#b28627','#efe5e8':'#edf3fc','#f0e9e4':'#e7effd','#faf7f5':'#f4f7fc','#f7f1ee':'#edf3fc','#826779':'#305c9e'}
+for old,new in colors.items(): css=css.replace(old,new)
+css+="""
+/* Formula X BAC: shared subject navigation and mobile layout. */
+.fx-bac .hero-banner-section{min-height:0!important;padding:clamp(28px,5vw,70px) 5%!important}
+.fx-bac .hero-main-title{font-family:system-ui,sans-serif!important;line-height:1.08!important}
+.fx-bac .hero-logo-img{width:100%;max-width:220px;max-height:220px;object-fit:contain}
+.fx-bac .logo-frame-wrapper{max-width:250px;max-height:250px;margin:auto}
+.fx-bac .logo-nav{font-family:system-ui,sans-serif!important;font-weight:850!important;color:#173d83!important}
+.fx-bac #sectiune-materii .grid-5{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important}
+.fx-bac .fx-quick-library{max-width:1100px;width:calc(100% - 32px);margin:24px auto}
+.fx-bac .fx-header-auth-actions{min-width:0;flex-wrap:wrap}
+.fx-bac .hero-cta-row button,.fx-bac .hero-cta-row a{min-height:44px}
+.fx-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fx-subject-card{background:white;border:1px solid #d9e3f2;border-radius:20px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;box-shadow:0 10px 32px #10284d0a}
+.fx-subject-card h2{margin:0;color:#10284d;font-size:clamp(22px,3vw,30px);line-height:1.2}
+.fx-subject-card p{color:#53677f;margin:0;line-height:1.65}
+.fx-subject-card .fx-editorial-btn{margin-top:auto;width:100%;box-sizing:border-box;text-align:center;padding:13px 15px;min-height:44px}
+.fx-subject-card .fx-subject-icon{display:grid;place-items:center;width:52px;height:52px;background:#e7effd;border-radius:12px;color:#173d83;font-size:27px;font-weight:800}
+.fx-subject-card .fx-demo{color:#173d83;font-size:14px;font-weight:650}
+@media(max-width:700px){.fx-subject-grid{grid-template-columns:1fr}.fx-bac header:has(#main-nav){flex-wrap:wrap!important;gap:8px!important;padding:10px 12px!important}.fx-bac .logo-nav{font-size:20px!important;white-space:nowrap;max-width:70%}.fx-bac .fx-header-auth-actions{max-width:100%;margin-left:auto;justify-content:flex-end;gap:6px!important}.fx-bac .fx-header-auth-actions button{font-size:12px!important;padding:9px 10px!important;min-height:40px}.fx-bac .hero-banner-section{padding:24px 16px!important}.fx-bac .hero-logo-img{max-width:140px;max-height:140px}.fx-bac .logo-frame-wrapper{max-width:160px;max-height:160px}.fx-bac .hero-cta-row button{width:100%;margin:0!important}.fx-bac .hero-main-title{font-size:clamp(32px,8vw,44px)!important}}
+"""
+write('assets/fx-editorial.css',css)
+
+# Use the original release homepage, rather than filtering its tests and profile data.
+home=decorate(read('index.html'),'fx-editorial fx-bac')
+home=re.sub(r'<title>[^<]*</title>','<title>Formula X | Pregătire BAC 2027, lecții și teste</title>',home,count=1)
+home=home.replace('Formula potrivită pentru BAC.','Viitorul tău începe cu Formula X.')
+home=home.replace('Program de Pregătire</span>','BAC 2027 · Pregătire online</span>')
+home=re.sub(r'<div class="hero-subjects-list">[\s\S]*?</div>','<div class="hero-subjects-list">Pregătire pentru Bacalaureat · Lecții, teste și progres personalizat</div>',home,count=1)
+nav=re.search(r'<nav id="main-nav">[\s\S]*?</nav>',home)
+assert nav,'Missing main navigation'
+nav_html=re.sub(r'<a\b[^>]*href="(?:/cursuri/|/biblioteca/)"[^>]*>[^<]*</a>','',nav.group())
+nav_html=nav_html.replace('</nav>','<a href="/biblioteca/">Lecții</a></nav>')
+home=home[:nav.start()]+nav_html+home[nav.end():]
+home=home.replace("onclick=\"deruleazaLaElement(document.getElementById('sectiune-materii'))\"","onclick=\"location.href='/biblioteca/'\"",1).replace('DESCOPERĂ PROGRAMUL &rarr;','Descoperă lecțiile →',1)
+shortcut='<section class="fx-quick-library"><div><strong>Biblioteca Formula X</strong><p>Alege Română sau Matematică. Lecțiile sunt organizate pe subiecte și capitole.</p></div><a class="fx-editorial-btn" href="/biblioteca/">Accesează lecțiile →</a></section>'
+home=re.sub(r'<section id="fx-math-home-link"[^>]*>[\s\S]*?</section>', '',home)
+home=add_before(home,'<section class="home-program-section"',shortcut)
+home=re.sub(r'<div id="fx-math-account-link"[^>]*>[\s\S]*?</div>','',home)
+anchor='<div id="view-cont" class="page-view">'
+assert anchor in home
+home=home.replace(anchor,anchor+'<div style="text-align:center;padding:16px"><a class="fx-editorial-btn" href="/biblioteca/">Lecțiile mele →</a></div>',1)
+home=re.sub(r'<section class="light-card fx-course-library"[^>]*>[\s\S]*?</section>','<section class="fx-quick-library"><div><strong>Biblioteca de Română</strong><p>Subiecte, capitole și opere literare.</p></div><a class="fx-editorial-btn" href="/biblioteca/romana/">Accesează lecțiile de Română →</a></section>',home,count=1)
+write('index.html',home)
+
+# The original Romanian catalogue is preserved, including its access RPC.
+roman=read('biblioteca/index.html')
+assert "fx_lesson_catalog" in roman and "l.subject==='romana'" in roman
+roman=roman.replace('fx-editorial.css?v=3','fx-editorial.css?v=4').replace('fx-editorial.css?v=2','fx-editorial.css?v=4')
+roman=roman.replace('<nav aria-label="Navigare">','<nav aria-label="Navigare"><a href="/biblioteca/">Toate materiile</a>',1)
+roman=roman.replace("cr('Bibliotecă',()=>nav())","cr('Română',()=>nav())")
+write('biblioteca/romana/index.html',roman)
+hub='''<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biblioteca BAC · Formula X</title><link rel="stylesheet" href="/assets/fx-editorial.css?v=4"></head><body class="fx-editorial">
+<header class="fx-sitebar"><a href="/" class="fx-wordmark">Formula <b>X</b></a><nav aria-label="Navigare"><a href="/">Acasă</a><a href="/#teste">Teste BAC</a><a href="/#cont">Contul meu</a></nav></header>
+<main class="fx-library-shell"><div class="fx-editorial-head"><div class="fx-kicker">BAC 2027 · Biblioteca Formula X</div><h1>Alege materia.</h1><p>Pregătește-te în ritmul tău. Alege disciplina și explorează lecțiile organizate pe subiecte și capitole.</p></div>
+<div class="fx-subject-grid"><article class="fx-subject-card"><span class="fx-subject-icon" aria-hidden="true">Aa</span><h2>Limba și literatura română</h2><p>Opere literare, eseuri, scheme, texte argumentative și exerciții.</p><p>Profesor: Bianca Varvaroi</p><a class="fx-editorial-btn" href="/biblioteca/romana/">Accesează lecțiile pentru BAC la Română →</a></article>
+<article class="fx-subject-card"><span class="fx-subject-icon" aria-hidden="true">∑</span><h2>Matematică</h2><p>Lecții pe profiluri și capitole, formule, exemple rezolvate și exerciții interactive.</p><a class="fx-editorial-btn" href="/matematica/">Accesează lecțiile pentru BAC la Matematică →</a><a class="fx-demo" href="/lectii/matematica/progresii.html">Lecție gratuită: Progresii →</a></article></div>
+<p class="fx-lib-status">Materialele private se deschid conform drepturilor de acces ale contului tău Formula X.</p></main><footer class="fx-lib-footer">Formula X · Pregătire pentru Bacalaureat</footer></body></html>'''
+write('biblioteca/index.html',hub)
+
+# Keep the teacher's editor and redirect students to the subject selector.
+s=decorate(read('cursuri/index.html'),'fx-editorial fx-course-editorial')
 s=s.replace('<h2>Biblioteca de cursuri</h2>','<h2>Administrarea bibliotecii</h2><p><a href="/biblioteca/">Biblioteca elevilor →</a></p>')
-p.write_text(s,encoding='utf-8')
-# Unified appearance and direct return navigation for protected literature lessons.
+if 'fx-library-redirect.js' not in s:s=s.replace('</body>','<script defer src="/assets/fx-library-redirect.js?v=1"></script></body>',1)
+write('cursuri/index.html',s)
+
+# Existing protected lessons keep their contents, authentication and RPCs.
 for p in Path('lectii/romana').glob('*.html'):
     if p.name=='index.html':continue
-    s=p.read_text(encoding='utf-8')
-    s=decorate(s,'fx-editorial fx-lesson-editorial')
+    s=decorate(read(p),'fx-editorial fx-lesson-editorial')
     if 'id="fx-editorial-return"' not in s:
-        s=re.sub(r'(<body\b[^>]*>)',lambda m:m[1]+'<div id="fx-editorial-return" class="fx-editorial-return"><a href="/biblioteca/">← Biblioteca de lecții</a></div>',s,count=1,flags=re.I)
-    p.write_text(s,encoding='utf-8')
-# Also unify the actual mathematics page; it remains private and unlinked publicly.
-p=Path('matematica/index.html');s=p.read_text(encoding='utf-8')
-s=decorate(s,'fx-editorial fx-math')
-s=s.replace('<nav><a href="/#cont">Contul meu</a> · <a href="/#teste">Teste BAC</a></nav>','<nav><a href="/biblioteca/">Biblioteca</a> · <a href="/#cont">Contul meu</a></nav>')
-s=s.replace('Lecțiile sunt disponibile în contul Formula X. Folosește contul pe care îl ai deja sau creează unul.','Secțiunea este rezervată previzualizării private. Conectează-te cu contul de profesor autorizat.')
-s=s.replace('Conectare / înregistrare','Conectare')
-anchor="user=data.user;try{"
-if 'fxPrivatePreviewStaff' not in s:
-    assert anchor in s, 'Mathematics private-preview gate anchor missing'
-    s=s.replace(anchor,"user=data.user;const fxPrivatePreviewStaff=await sb.from('staff_accounts').select('user_id,display_name,subject').eq('user_id',user.id).maybeSingle();if(ticket!==epoch)return;if(fxPrivatePreviewStaff.error||fxPrivatePreviewStaff.data?.subject!=='romana'||String(fxPrivatePreviewStaff.data?.display_name||'').trim().toLowerCase()!=='bianca varvaroi'){clear();status('Această secțiune este momentan indisponibilă.');return}try{",1)
-s=s.replace('const a=el(\'section\',undefined,\'chapter\');append(a,\'div\',','const a=el(\'details\',undefined,\'chapter\');a.open=!!q;const summary=append(a,\'summary\');append(summary,\'div\',')
-s=s.replace("append(a,'h3',list[0].chapter);append(a,'p',list.length+' lecții','note');","append(summary,'h3',list[0].chapter);append(summary,'p',list.length+' lecții','note');")
-p.write_text(s,encoding='utf-8')
-# Redirect the older dynamic models shortcut to the Romanian archive.
-p=Path('assets/bac2027-link.js')
-if p.exists():
-    s=p.read_text(encoding='utf-8').replace("a.href='/modele-2027/';","a.href='/teste/romana/';").replace('toate testele BAC 2027','testele de Română').replace('Teste BAC 2027 — subiecte și bareme PDF','Teste de Română · subiecte și bareme PDF')
-    p.write_text(s,encoding='utf-8')
-# Keep the subject resource entry and Romanian test pages in the same visual palette.
+        s=re.sub(r'(<body\b[^>]*>)',lambda m:m[1]+'<div id="fx-editorial-return" class="fx-editorial-return"><a href="/biblioteca/romana/">← Biblioteca de Română</a></div>',s,count=1,flags=re.I)
+    write(p,s)
+write('lectii/romana/index.html','<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/biblioteca/romana/"><title>Biblioteca de Română · Formula X</title></head><body><a href="/biblioteca/romana/">Accesează biblioteca de Română</a></body></html>')
+
+# Keep current math preview entitlement until its database policies are reviewed.
+s=decorate(read('matematica/index.html'),'fx-editorial fx-math')
+s=s.replace('<nav><a href="/#cont">','<nav><a href="/biblioteca/">Toate materiile</a> · <a href="/#cont">',1)
+s=s.replace("status('Această secțiune este momentan indisponibilă.');return","status('Biblioteca completă de matematică nu este încă activată pentru acest cont. Lecția gratuită este disponibilă mai jos.');return")
+s=s.replace('</main>','<section class="panel"><h2>Lecție gratuită · Progresii</h2><p>Explorează un exemplu de lecție pentru BAC la matematică.</p><a class="btn" href="/lectii/matematica/progresii.html">Deschide lecția gratuită →</a></section></main>',1)
+write('matematica/index.html',s)
+
+# No redirects of other subjects or test archives; no database mutations.
 for p in [Path('materii/romana/index.html'),*Path('teste/romana').rglob('*.html')]:
-    if p.exists():
-        s=decorate(p.read_text(encoding='utf-8'),'fx-editorial fx-resource-editorial')
-        s=s.replace('Toate testele</a>','Teste de Română</a>')
-        p.write_text(s,encoding='utf-8')
-# The separate catalogue page uses the shared style and existing authorized catalogue API.
-p=Path('biblioteca/index.html');s=p.read_text(encoding='utf-8').replace('fx-editorial.css?v=1','fx-editorial.css?v=2')
-# Specific lyric/drama matches must precede generic "roman" (e.g. romantism).
-s=s.replace('for(const [g,r] of rules)if(r.test(s))return g;','for(const [g,r] of [rules[2],rules[1],rules[0]])if(r.test(s))return g;')
-p.write_text(s,encoding='utf-8')
-# Do not link other subjects in sitemap; retain PDFs and code in source.
-p=Path('sitemap.xml')
-if p.exists():
-    import xml.etree.ElementTree as ET
-    tree=ET.parse(p);root=tree.getroot()
-    for node in list(root):
-        loc=next((x.text or '' for x in node if x.tag.endswith('loc')),'')
-        parts=loc.split('://',1)[-1].split('/')[1:]
-        if any(x in SUBJECTS for x in parts) or 'modele-2027' in parts:root.remove(node)
-    tree.write(p,encoding='utf-8',xml_declaration=True)
-# Syntax verification for the new independent browser scripts and page code.
-home=Path('index.html').read_text(encoding='utf-8')
-assert 'id="nav-mate"' not in home and 'id="nav-bio"' not in home and 'fxOriginalCategoryTests().filter' in home
-assert 'fxOriginalAllTests().filter' in home and 'fxOriginalBuckets(relevantTests).filter' in home
-assert 'fxPrivatePreviewStaff' in Path('matematica/index.html').read_text(encoding='utf-8')
-assert 'href="/biblioteca/"' in home
-for p in ('biblioteca/index.html','matematica/index.html'):
-    s=Path(p).read_text(encoding='utf-8')
-    scripts=re.findall(r'<script>\s*([\s\S]*?)</script>',s)
-    for js in scripts:
+    if p.exists():write(p,decorate(read(p),'fx-editorial fx-resource-editorial'))
+assert 'id="nav-mate"' in home and 'id="nav-teste"' in home
+assert 'fxOriginalCategoryTests().filter' not in home and 'fxOriginalAllTests().filter' not in home
+assert 'href="/biblioteca/romana/"' in hub and 'href="/matematica/"' in hub
+assert Path('lectii/matematica/progresii.html').is_file()
+for p in ('biblioteca/romana/index.html','matematica/index.html'):
+    for js in re.findall(r'<script>\s*([\s\S]*?)</script>',read(p)):
         with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
             f.write(js);f.flush();subprocess.run(['node','--check',f.name],check=True)
-subprocess.run(['node','--check','assets/fx-private-preview-nav.js'],check=True)
-print('Romanian-only public edition and shared library styles installed.')
+print('Multi-subject Formula X BAC edition: blue palette, two library entries, all test archives preserved.')
