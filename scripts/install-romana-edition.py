@@ -227,3 +227,143 @@ assert 'fx-home-lessons' in home and 'fx-premium-hero' in home
 assert 'id="nav-teste"' in home and 'id="view-cont"' in home
 assert 'id="sedinta-gratuita" class="home-free-session"' in home
 print('Premium Formula X landing and shared navigation installed.')
+
+
+# Final public presentation: calm navy, restrained pale blue and gold.
+# Keep lesson reading surfaces light; use the same navigation and typography.
+from html import escape
+theme = """
+:root{--fx-paper:#f6f8fc;--fx-white:#fff;--fx-ink:#10243e;--fx-muted:#526781;--fx-accent:#193b65;--fx-line:#d8e2ee;--fx-soft:#eaf1f9;--fx-gold:#b68b43;--fx-navy:#0b1c31;--fx-navy2:#132d49;--fx-lightblue:#a8c6e2;--fx-goldlight:#dfbc76}
+body.fx-editorial{background:var(--fx-paper)!important}
+body.fx-bac{background:var(--fx-navy)!important}
+.fx-editorial header:has(#main-nav),.fx-editorial .fx-sitebar,.fx-editorial.fx-math .top,.fx-editorial.fx-resource-editorial .top,.fx-course-editorial>header{background:#0b1c31!important;color:#f8fafc!important;border-bottom:1px solid #ffffff20!important;box-shadow:none!important}
+.fx-editorial #main-nav a,.fx-editorial .logo-nav,.fx-editorial .mobile-menu-toggle,.fx-editorial .fx-sitebar a,.fx-editorial.fx-math .top a,.fx-editorial.fx-resource-editorial .top a,.fx-course-editorial>header a{color:#eef4fb!important}
+.fx-editorial #main-nav a.active,.fx-editorial #main-nav a:hover,.fx-editorial .fx-sitebar a:hover,.fx-editorial .fx-wordmark b,.fx-editorial .brand b{color:#dfbc76!important}
+.fx-editorial #main-nav.mobile-open{background:#10243b!important}
+.fx-bac .logo-nav{font:700 italic clamp(20px,3vw,30px)/1 Georgia,serif!important;letter-spacing:-.02em!important}
+.fx-bac .logo-nav b{color:#dfbc76}
+.fx-editorial .fx-header-auth-actions button{background:#142c47!important;border:1px solid #91b3d066!important;color:#fff!important;box-shadow:none!important;border-radius:8px!important}
+.fx-editorial .fx-header-auth-actions #fx-header-logout{background:transparent!important;color:#e5c181!important;border-color:#c49c5977!important}
+.fx-bac #view-acasa{color:#eaf0f8;background:radial-gradient(ellipse at 18% 0%,#1d426358 0,transparent 34%),radial-gradient(ellipse at 100% 24%,#23466d40 0,transparent 38%),#0b1c31!important;overflow:hidden}
+.fx-bac #view-acasa .fx-premium-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(34px,6vw,82px) 20px 34px!important;isolation:isolate;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important}
+.fx-premium-hero:before,.fx-premium-hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:110%;height:100px;border-radius:50%;border-top:1px solid #b89a5c50;transform:rotate(-10deg);left:-10%;top:32px}
+.fx-premium-hero:after{border-color:#9bbfdf30;transform:rotate(12deg);left:20%;top:180px}
+.fx-premium-logo{width:clamp(112px,27vw,178px);aspect-ratio:1;border-radius:50%;border:1px solid #d5b373;padding:3px;object-fit:cover;background:#fff;display:block;margin:0 auto 20px;box-shadow:0 6px 24px #0002}
+.fx-premium-kicker{display:inline-flex;align-items:center;gap:12px;color:#dfbc76;font-size:12px;letter-spacing:.18em;font-weight:650;text-transform:uppercase}
+.fx-premium-kicker:before,.fx-premium-kicker:after{content:"";height:1px;width:28px;background:#cda66588}
+.fx-bac .fx-premium-hero .hero-main-title{color:#f8fafc!important;font:700 clamp(34px,6vw,64px)/1.12 Georgia,serif!important;letter-spacing:-.035em!important;max-width:820px;margin:17px auto 12px!important;text-align:center}
+.fx-premium-hero .hero-main-title em{display:block;color:#dfbc76;font-weight:700}
+.fx-premium-hero p{color:#bfcfe0!important;font-size:clamp(15px,2vw,18px);line-height:1.6;max-width:610px;margin:0 auto}
+.fx-premium-home-library{max-width:880px;margin:0 auto;padding:0 20px 40px}
+.fx-premium-home-library h2{color:#eff5fc;font:700 23px/1.3 Georgia,serif;margin:0 0 15px}
+.fx-premium-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fx-premium-subject{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-width:0;background:linear-gradient(145deg,#193a56,#12273f);border:1px solid #89b1d448;border-radius:16px;padding:22px 10px 19px;text-decoration:none!important;color:#fff!important;transition:border-color .15s,background .15s}
+.fx-premium-subject:hover{border-color:#dfbc76;background:#1a3b57}
+.fx-premium-subject svg{width:36px;height:36px;color:#dfbc76;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fx-premium-subject small{color:#b8cce1;font-size:10px;letter-spacing:.15em;font-weight:650}
+.fx-premium-subject strong{font:700 clamp(19px,4.7vw,32px)/1.15 Georgia,serif;overflow-wrap:anywhere}
+.fx-premium-subject span{color:#e3c184;font-size:13px;font-weight:650;margin-top:3px}
+.fx-premium-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:18px 0 0}
+.fx-premium-actions a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 20px;border-radius:8px;border:1px solid #9ab9d555;color:#e5edf7!important;font-size:14px;font-weight:650;text-decoration:none!important}
+.fx-premium-actions a:first-child{background:#dfbc76;color:#10243e!important;border-color:#dfbc76}
+.fx-bac #view-acasa :is(.home-tests-promo,.home-bac-section,.home-social-section,.bac-countdown){background:transparent!important;color:#eaf0f8!important;border:0!important;box-shadow:none!important}
+.fx-bac #view-acasa :is(.home-tests-promo-wrap,.home-bac-wrap,.home-social-wrap,.bac-countdown){background:#122940!important;color:#edf3fa!important;border:1px solid #9ab9d533!important;border-radius:16px!important;box-shadow:none!important}
+.fx-bac #view-acasa :is(.home-tests-promo,.home-social-section,.bac-countdown) :is(h2,h3,strong){color:#f4f7fb!important}
+.fx-bac #view-acasa :is(.home-tests-promo,.home-social-section,.bac-countdown) :is(p,small){color:#c1d0df!important}
+.fx-bac #view-acasa .home-tests-promo h2 span,.fx-bac #view-acasa .home-social-kicker,.fx-bac #view-acasa .bac-countdown-kicker{color:#dfbc76!important}
+.fx-bac #view-acasa :is(.home-tests-promo-meta span,.bac-countdown-box,.home-social-card){background:#1b3650!important;border:1px solid #91b3d033!important;color:#f2f6fb!important;box-shadow:none!important}
+.fx-bac #view-acasa .home-social-copy span{color:#c1d0df!important}
+.fx-bac #view-acasa .home-tests-promo-btn{background:#dfbc76!important;border-color:#dfbc76!important;color:#11243b!important}
+.fx-bac #view-acasa .seo-resource-link a{color:#b1d0ec!important}
+.fx-bac .seo-site-footer,.fx-editorial .fx-lib-footer{background:#0b1c31!important;color:#b9c9dc!important;border-top:1px solid #a8c6e233!important}
+.fx-bac .seo-site-footer a,.fx-bac .seo-site-footer strong{color:#e5edf8!important}
+.fx-bac #view-acasa .fx-bac27-announcement{background:#142c47!important}
+.fx-bac .fx-header-auth-actions{flex-wrap:nowrap!important;gap:5px!important;min-width:0}
+.fx-bac header:has(#main-nav){max-width:100%;gap:8px!important}
+.fx-editorial .fx-editorial-btn,.fx-editorial .btn,.fx-editorial .fxl-btn{border-radius:8px}
+.fx-editorial .fx-editorial-head h1,.fx-editorial .fx-math .hero h1{letter-spacing:-.035em}
+.fx-editorial .fx-subject-card{border-radius:14px;box-shadow:none}
+.fx-editorial .fx-subject-icon{background:#e8f0f9!important;color:#193b65!important}
+.fx-editorial.fx-catalog-home{background:#0b1c31!important}
+.fx-catalog-home .fx-library-shell{color:#f1f5fb}
+.fx-catalog-home .fx-editorial-head{border-color:#a8c6e233}
+.fx-catalog-home .fx-editorial-head h1,.fx-catalog-home .fx-kicker{color:#dfbc76}
+.fx-catalog-home .fx-editorial-head p,.fx-catalog-home .fx-lib-status{color:#bfd0e1}
+.fx-catalog-home .fx-subject-card{background:#142c47;border-color:#a8c6e23b}
+.fx-catalog-home .fx-subject-card h2{color:#f5f8fc}
+.fx-catalog-home .fx-subject-card p{color:#bfd0e1}
+.fx-catalog-home .fx-subject-card .fx-subject-icon{background:#1d3b58!important;color:#dfbc76!important}
+.fx-catalog-home .fx-subject-card .fx-editorial-btn{background:#dfbc76;color:#10243e;border-color:#dfbc76}
+.fx-catalog-home .fx-subject-card .fx-demo{color:#b7d1eb}
+.fx-bac :is(#view-teste,#view-cont,#view-camera-studiu,#view-romana){background:#f6f8fc!important}
+.fx-bac :is(.simple-tests-title-band,.fx-account-hero,.fx-study-hero,.romana-hero-banner){background:#eaf1f9!important;color:#10243e!important;border-color:#d8e2ee!important}
+.fx-bac :is(.simple-tests-title-band,.fx-account-hero,.fx-study-hero,.romana-hero-banner) h1{color:#193b65!important}
+.fx-bac #sedinta-gratuita,.fx-bac .btn-free-session-home,.fx-bac #sectiune-materii,.fx-bac #nav-bio,.fx-bac #nav-fizica,.fx-bac #nav-chimie,.fx-bac #nav-geo,.fx-bac #nav-logica{display:none!important}
+@media(max-width:700px){.fx-bac header:has(#main-nav){padding:11px 12px!important;gap:6px!important}.fx-bac .logo-nav{font-size:clamp(17px,4.4vw,23px)!important;max-width:100%}.fx-bac .mobile-menu-toggle{padding:6px!important;min-width:36px}.fx-bac .fx-header-auth-actions button{font-size:11px!important;min-height:36px;padding:7px 8px!important}.fx-bac .fx-premium-hero{padding:28px 16px 27px!important}.fx-premium-home-library{padding:0 16px 30px}.fx-premium-subjects{gap:10px}.fx-premium-subject{padding:18px 8px 15px;gap:8px}.fx-premium-subject span{font-size:12px}.fx-premium-subject svg{width:30px;height:30px}.fx-premium-actions a{flex:1;padding:10px 8px}.fx-bac #view-acasa .home-bac-section{margin:0 auto}.fx-bac #view-acasa .home-tests-promo-wrap{margin:0 12px}}
+@media(prefers-reduced-motion:reduce){.fx-premium-subject{transition:none}}
+"""
+css=read('assets/fx-editorial.css')+theme
+write('assets/fx-editorial.css',css)
+
+home=read('index.html')
+# The source still contains legacy forms for admin operations; do not expose the free-session booking form.
+home,n=re.subn(r'<section id="sedinta-gratuita"[^>]*>[\s\S]*?</section>','',home,count=1)
+assert n==1,'Expected the legacy booking section'
+home,n=re.subn(r'<section class="home-program-section"[^>]*>[\s\S]*?</section>','',home,count=1)
+assert n==1,'Expected the legacy program section'
+home=re.sub(r'<section id="sectiune-materii"[^>]*>[\s\S]*?</section>','',home,count=1)
+home=re.sub(r'<section class="fx-quick-library"><div><strong>Biblioteca Formula X</strong>[\s\S]*?</section>','',home,count=1)
+home=re.sub(r'<a id="nav-(?:bio|fizica|chimie|geo|logica)"[^>]*>[^<]*</a>','',home)
+home=home.replace('onclick="schimbaPagina(\'acasa\')">FORMULA X</div>','onclick="schimbaPagina(\'acasa\')">FORMULA <b>X</b></div>',1)
+home=home.replace('>Teste</a>','>Teste BAC</a>',1)
+# Keep other subjects only in the BAC test archive, not in preparation navigation.
+home=re.sub(r'<a href="#teste" onclick="deschideTesteMaterie\(event, \'(?:romana|mate|bio|fizica|chimie|geografie|logica)\'\)">[^<]*</a>','',home)
+home=home.replace('<nav aria-label="Navigare Formula X">','<nav aria-label="Navigare Formula X"><a href="/biblioteca/">Lecții</a>',1)
+home=home.replace('În grup vei găsi, pentru fiecare materie, câte un Meet lunar gratuit. ','')
+home=home.replace('Primești anunțuri, materiale și, pentru fiecare materie, acces la câte un Meet gratuit în fiecare lună.','Primești anunțuri, materiale și noutăți pentru BAC.')
+home=home.replace('În grup vei găsi, pentru fiecare materie, câte un Meet lunar gratuit.','')
+home=home.replace('Lecțiile mele →','Lecțiile mele →')
+hero="""<section class="hero-banner-section fx-premium-hero" aria-labelledby="fx-premium-title">
+<img class="fx-premium-logo" src="WhatsApp Image 2026-08-25 at 11.35.35.jpeg" alt="Logo Formula X" width="178" height="178">
+<div class="fx-premium-kicker">BAC 2027</div>
+<h1 id="fx-premium-title" class="hero-main-title">Pregătire pentru BAC,<em>într-un singur loc.</em></h1>
+<p>Lecții, explicații și exerciții pentru Bacalaureat. Învață organizat, în ritmul tău.</p></section>
+<section class="fx-premium-home-library" id="lectii-bac" aria-label="Biblioteca de lecții">
+<h2>Alege materia</h2><div class="fx-premium-subjects">
+<a class="fx-premium-subject" href="/biblioteca/romana/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c-5-4-10-4-14-2v20c5-2 10-1 14 2 4-3 9-4 14-2V6c-4-2-9-2-14 2v20"/></svg><small>LECȚII BAC</small><strong>Română</strong><span>Accesează lecțiile →</span></a>
+<a class="fx-premium-subject" href="/matematica/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17h4l5 11 7-24h12M21 13l8 13m0-13-8 13"/></svg><small>LECȚII BAC</small><strong>Matematică</strong><span>Accesează lecțiile →</span></a>
+</div><div class="fx-premium-actions"><a href="/#teste" onclick="schimbaPagina('teste');return false">Teste și bareme BAC →</a><a href="/preinscriere-bianca.html">Înscriere la Română</a></div></section>"""
+home,n=re.subn(r'<section class="hero-banner-section"[^>]*>[\s\S]*?</section>',lambda _:hero,home,count=1)
+assert n==1,'Missing original hero'
+# Legacy subject routes should remain recoverable in the archive, not advertise paused courses.
+home=home.replace("function schimbaPagina(pagina, actualizeazaURL = true) {","function schimbaPagina(pagina, actualizeazaURL = true) {\n    if (['bio','fizica','chimie','geo','logica'].includes(pagina)) pagina='teste';",1)
+home=home.replace('fx-editorial.css?v=4','fx-editorial.css?v=5')
+assert 'id="fx-premium-title"' in home and 'id="sedinta-gratuita"' not in home
+assert 'id="nav-bio"' not in home and 'id="nav-teste"' in home
+assert 'href="/biblioteca/romana/"' in hero and 'href="/matematica/"' in hero
+write('index.html',home)
+
+# Use the new design tokens on the public hub, the reading pages and archive.
+p=Path('biblioteca/index.html')
+write(p,read(p).replace('class="fx-editorial"','class="fx-editorial fx-catalog-home"',1).replace('fx-editorial.css?v=4','fx-editorial.css?v=5'))
+# Keep math demo visible even for unauthenticated learners. The protected catalogue retains its existing entitlement.
+p=Path('matematica/index.html')
+math=read(p).replace('<title>Bibliotecă privată | Formula X</title>','<title>Lecții BAC la Matematică | Formula X</title>')
+math=math.replace('<section class="hero" hidden>','<section class="hero">')
+math=math.replace("document.querySelector('.hero').hidden=true;","",1)
+math=math.replace('Biblioteca completă de matematică nu este încă activată pentru acest cont. Lecția gratuită este disponibilă mai jos.','Biblioteca completă este momentan în pregătire pentru elevi. Poți accesa lecția gratuită de mai jos.')
+write(p,math)
+# Apply the shared shell to all test and subject resource pages, without touching their tests.
+for p in [*Path('teste').rglob('*.html'),*Path('materii').rglob('*.html'),*Path('modele-2027').rglob('*.html'),*Path('lectii/matematica').rglob('*.html')]:
+    content=read(p)
+    if 'fx-editorial.css' not in content and '</head>' in content and re.search(r'<body\b',content,re.I):
+        content=decorate(content,'fx-editorial fx-resource-editorial')
+    if 'fx-editorial.css?v=4' in content:content=content.replace('fx-editorial.css?v=4','fx-editorial.css?v=5')
+    write(p,content)
+for p in [Path('biblioteca/romana/index.html'),Path('matematica/index.html'),Path('cursuri/index.html'),*Path('lectii/romana').glob('*.html')]:
+    content=read(p).replace('fx-editorial.css?v=4','fx-editorial.css?v=5')
+    write(p,content)
+assert 'fx-catalog-home' in read('biblioteca/index.html')
+assert 'fx_lesson_catalog' in read('biblioteca/romana/index.html')
+assert 'fx_math_lessons_v1' in read('matematica/index.html')
+print('Formula X premium edition: vertical homepage, navy/gold theme, two lesson entries, BAC archive and no free-session booking.')
