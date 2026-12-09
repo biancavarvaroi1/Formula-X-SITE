@@ -20,10 +20,10 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 18px 70px}.topba
 @media(max-width:820px){body{background:linear-gradient(180deg,#041126 0,#071b38 18%,#f5f9ff 18%,#f8fbff 100%)}.wrap{padding:14px 12px 50px}.hero{padding:30px 22px;border-radius:22px}.hero h1{font-size:37px}.hero p{font-size:15px}.tabs{grid-template-columns:1fr 1fr}.learn-grid,.practice-grid,.compare{grid-template-columns:1fr}.card{padding:20px;border-radius:20px}.section-head h2{font-size:24px}.formula{font-size:21px}.topbar{padding-bottom:14px}.answer-row{flex-direction:column}.answer-row .btn{width:100%}}
 @media(max-width:480px){.hero h1{font-size:32px}.tabs{grid-template-columns:1fr}.journey{gap:6px}.journey i{display:none}.question{font-size:20px}.formula{font-size:19px;padding:12px}.solve-actions .btn{width:100%}.section-head{gap:10px}.num{width:40px;height:40px}}
 </style>
-</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><style id="fx-demo-lesson-2027">.panel{display:block!important;scroll-margin-top:16px}.tabs{grid-template-columns:repeat(4,minmax(0,1fr));position:static!important}.theory{min-width:0}.theory p,.solve-body p,.step,.practice p{font-weight:400!important}.formula{font-size:clamp(17px,4.7vw,23px)!important;font-weight:400!important;overflow-x:auto;white-space:normal!important}.formula .katex-display{margin:0!important}.fx-stacked-frac{display:inline-flex!important;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.28;margin:.12em;font-family:"Cambria Math","Times New Roman",serif;font-weight:400}.fx-stacked-frac>span{display:block;padding:.08em .23em}.fx-stacked-frac>.fx-frac-num{border-bottom:1.5px solid currentColor}.fx-stacked-frac .fx-stacked-frac{font-size:.87em}.fx-demo-train{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}.fx-demo-train span{padding:10px 13px;border-radius:8px;background:#e8f0fa;color:#193b65;font-size:19px;font-weight:700}.fx-demo-train.gold span{background:#f8efd9;color:#795b27}.fx-demo-train i{font-style:normal;color:#52729a;font-weight:650;font-size:13px}.fx-demo-lab{border:1px solid #d5e0ed;border-radius:14px;padding:18px;margin:18px 0;background:#fff}.fx-demo-lab label{display:grid;grid-template-columns:1fr auto;gap:5px;margin:12px 0;color:#193b65;font-size:14px}.fx-demo-lab input{grid-column:1/-1;width:100%;accent-color:#315c89}.fx-demo-lab select{padding:10px;width:100%;font:inherit;border:1px solid #c7d7e8;border-radius:8px;color:#193b65;background:#fff}.fx-demo-lab .formula{background:#edf3fa!important}.fx-demo-why{background:#fbf8f0;border-left:3px solid #b99858;padding:14px;margin:12px 0;border-radius:7px;line-height:1.55}.fx-demo-lab h3{margin:4px 0 12px}.fx-demo-lab output{font-weight:700}@media(max-width:600px){.tabs{grid-template-columns:1fr 1fr}.fx-demo-lab{padding:13px}.fx-demo-train{gap:5px}.fx-demo-train span{padding:8px 10px}}</style></head>
 <body>
 <div class="wrap">
-  <div class="topbar"><div class="brand">Formula X · Matematică</div><a class="back" href="../../index.html#mate">← Înapoi la Marius</a></div>
+  <div class="topbar"><div class="brand">Formula X · Matematică</div><a class="back" href="/matematica/">← Biblioteca de matematică</a></div>
   <section class="hero">
     <span class="eyebrow">Lecție gratuită · Marius Benga</span>
     <h1>Progresii — <span>înțelege, apoi rezolvă</span></h1>
@@ -41,7 +41,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 18px 70px}.topba
   <section class="panel active" id="learn">
     <div class="card">
       <div class="section-head"><div class="num">1</div><div><h2>Două reguli, două progresii</h2><p>Prima întrebare este mereu aceeași: între termeni <b>adunăm</b> aceeași valoare sau <b>înmulțim</b> cu aceeași valoare?</p></div></div>
-      <div class="learn-grid">
+      <div class="fx-demo-why"><b>De la zero:</b> fiecare număr dintr-un șir se numește termen. Indicele mic arată poziția sa. Dacă adunăm mereu aceeași valoare, progresia este aritmetică; dacă înmulțim mereu cu aceeași valoare, este geometrică.</div><div class="fx-demo-train"><span>4</span><i>+3 →</i><span>7</span><i>+3 →</i><span>10</span><i>+3 →</i><span>13</span></div><div class="fx-demo-train gold"><span>3</span><i>×2 →</i><span>6</span><i>×2 →</i><span>12</span><i>×2 →</i><span>24</span></div><div class="learn-grid">
         <article class="theory"><span class="type">Progresie aritmetică</span><h3>Adunăm aceeași valoare</h3><p>Exemplu: <b>4, 7, 10, 13, ...</b>. De fiecare dată adunăm 3. Acest număr este rația <b>r</b>.</p><div class="formula">r = a₂ − a₁ = 7 − 4 = 3</div><div class="micro"><b>De reținut:</b> scădem termenul anterior din termenul următor. Rația poate fi și negativă.</div></article>
         <article class="theory"><span class="type">Termen general</span><h3>Cum ajungem direct la aₙ?</h3><div class="formula">aₙ = a₁ + (n − 1)r</div><p><b>a₁</b> este punctul de plecare, <b>r</b> este pasul, iar <b>n−1</b> spune câte treceri facem de la primul termen.</p><div class="micro"><b>De ce n−1?</b> De la primul la al treilea termen facem două treceri, nu trei.</div></article>
         <article class="theory"><span class="type">3 termeni consecutivi</span><h3>Termenul din mijloc</h3><div class="formula">2B = A + C</div><p>Pentru trei termeni consecutivi ai unei progresii aritmetice, termenul din mijloc este media aritmetică a vecinilor.</p><div class="formula">B = (A + C) / 2</div></article>
@@ -51,7 +51,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 18px 70px}.topba
         <article class="theory"><span class="type">3 termeni consecutivi</span><h3>Relația geometrică</h3><div class="formula">B² = A · C</div><p>Aceasta este relația pe care o folosim atunci când trei expresii sunt termeni consecutivi ai unei progresii geometrice.</p><div class="micro"><b>Important:</b> păstrăm relația B² = AC; nu presupunem automat că B = √(AC), fiindcă B poate fi negativ.</div></article>
         <article class="theory"><span class="type">Suma</span><h3>Adunăm primii n termeni</h3><div class="formula">Sₙ = b₁ · (qⁿ − 1)/(q − 1), &nbsp; q ≠ 1</div><p>Dacă <b>q = 1</b>, toți termenii sunt egali.</p><div class="formula">Sₙ = n · b₁</div></article>
       </div>
-      <div class="compare"><div><b>Aritmetică</b>Te întrebi: „cu cât se schimbă?” → folosești diferențe și rația r.</div><div><b>Geometrică</b>Te întrebi: „de câte ori se schimbă?” → folosești rapoarte și rația q.</div></div>
+      <div class="fx-demo-lab" id="progressionLab"><h3>Laborator interactiv</h3><p>Modifică valorile și observă cum se schimbă șirul.</p><select id="labType" aria-label="Tipul progresiei"><option value="a">Progresie aritmetică</option><option value="g">Progresie geometrică</option></select><label>Primul termen <output id="labFirstOut">4</output><input id="labFirst" type="range" min="1" max="10" value="4"></label><label>Rația <output id="labRatioOut">3</output><input id="labRatio" type="range" min="-5" max="5" value="3"></label><label>Numărul de termeni <output id="labCountOut">5</output><input id="labCount" type="range" min="2" max="8" value="5"></label><div class="fx-demo-train" id="labTrain"></div><div class="formula" id="labLast"></div><div class="formula" id="labSum"></div></div><div class="compare"><div><b>Aritmetică</b>Te întrebi: „cu cât se schimbă?” → folosești diferențe și rația r.</div><div><b>Geometrică</b>Te întrebi: „de câte ori se schimbă?” → folosești rapoarte și rația q.</div></div>
     </div>
   </section>
 
@@ -88,7 +88,111 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 18px 70px}.topba
 <script src="/assets/fx-editor-all.js"></script>
 <script>
 const tabs=[...document.querySelectorAll('.tabs button')];
-tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.panel).classList.add('active');window.scrollTo({top:document.querySelector('.tabs').offsetTop-10,behavior:'smooth'});}));
+tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.panel).scrollIntoView({block:'start',behavior:'smooth'});}));
+const fxFractionChars=/[\p{L}\p{N}₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵃᵇᵘᵛᵏ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾'′″√∛∜∞π∂!.,^]/u;
+const fxBrackets={'(':')','[':']','{':'}'};
+const fxFunctions=/^(?:sin|cos|tg|ctg|ln|log|arcsin|arccos|arctg|arcctg)(?:[₀₁₂₃₄₅₆₇₈₉ₐₓₑ²³])?$/u;
+function fxAtom(str,index,dir){
+ let i=index;
+ while(i>=0&&i<str.length&&/\s/u.test(str[i]))i+=dir;
+ if(i<0||i>=str.length)return null;
+ const first=i;
+ const matchGroup=(start,d)=>{
+  const stack=[];const opening=d===1?Object.keys(fxBrackets):Object.values(fxBrackets);
+  const close=d===1?Object.values(fxBrackets):Object.keys(fxBrackets);
+  for(let k=start;k>=0&&k<str.length;k+=d){
+   const ch=str[k],p=opening.indexOf(ch),q=close.indexOf(ch);
+   if(p>=0)stack.push(close[p]);
+   else if(q>=0){if(stack.pop()!==ch)return null;if(!stack.length)return k;}
+  }return null
+ };
+ const groupStarts=dir===1?Object.keys(fxBrackets):Object.values(fxBrackets);
+ if(groupStarts.includes(str[i])){
+  const end=matchGroup(i,dir);if(end===null)return null;i=end+dir;
+  // Include a contiguous coefficient/function before a parenthesized numerator.
+  if(dir===-1)while(i>=0&&fxFractionChars.test(str[i])&&str[i]!=='.'&&str[i]!==',')i--;
+ }else{
+  while(i>=0&&i<str.length&&fxFractionChars.test(str[i])){
+   if((str[i]==='.'||str[i]===',')&&!( /\d/.test(str[i-1]||'')&&/\d/.test(str[i+1]||'')))break;
+   i+=dir;
+  }
+  if(i===first)return null;
+  if(dir===1&&groupStarts.includes(str[i])){
+   const tok=str.slice(first,i);
+   if(/^(?:√|∛|∜|[a-zA-Z]|\d+|sin|cos|tg|ctg|ln|log)$/u.test(tok)){
+    const end=matchGroup(i,dir);if(end!==null)i=end+dir;
+   }
+  }
+  // Trigonometric expressions may have a space before their argument.
+  if(dir===1&&fxFunctions.test(str.slice(first,i))){
+   const arg=fxAtom(str,i,1);if(arg)i=arg.end;
+  }else if(dir===-1){
+   const prev=str.slice(0,i+1).match(/(?:^|[^\p{L}])((?:sin|cos|tg|ctg|ln|log|arcsin|arccos|arctg|arcctg)[²³]?)\s+$/u);
+   if(prev)i-=prev[1].length+(prev[0].length-prev[0].trimEnd().length);
+  }
+ }
+ const start=dir===1?first:i+1,end=dir===1?i:first+1;
+ return start<end?{start,end,text:str.slice(start,end)}:null
+}
+function fxFractionParts(str){
+ const candidates=[];
+ for(let slash=0;slash<str.length;slash++){
+  if(str[slash]!=='/')continue;
+  const left=fxAtom(str,slash-1,-1),right=fxAtom(str,slash+1,1);
+  if(!left||!right)continue;
+  const a=left.text,b=right.text;
+  // Keep profile labels, URLs, ordinary prose and calendar dates as text.
+  if(/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(a)&&/^(?:MI|SN|TE|PE|M1|M2|BAC)$/i.test(b))continue;
+  if(/^(?:https?|www)$/i.test(a)||/^\d{1,2}$/.test(a)&&/^\d{1,2}\/\d{4}/.test(str.slice(right.start)))continue;
+  if(/^\p{L}{4,}$/u.test(a)&&/^\p{L}{4,}$/u.test(b)&&!/(?:sin|cos|tg|ctg|log|opusă|ipotenuză|alăturată)/u.test(a+'/'+b))continue;
+  candidates.push({start:left.start,end:right.end,a,b});
+ }
+ if(!candidates.length)return null;
+ const selected=[];
+ for(const c of candidates.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start)){if(!selected.some(x=>x.start<c.end&&c.start<x.end))selected.push(c)}
+ const parts=[];let cursor=0;
+ for(const c of selected.sort((a,b)=>a.start-b.start)){parts.push(str.slice(cursor,c.start),{a:c.a,b:c.b});cursor=c.end}
+ parts.push(str.slice(cursor));return parts;
+}
+function fxFractionContent(parent,str,depth=0){
+ const parts=depth<8?fxFractionParts(str):null;
+ if(!parts){parent.append(document.createTextNode(str));return}
+ for(const part of parts){
+  if(typeof part==='string'){parent.append(document.createTextNode(part));continue}
+  const frac=document.createElement('span');frac.className='fx-stacked-frac';frac.setAttribute('role','math');frac.setAttribute('aria-label',part.a+' supra '+part.b);
+  const numerator=document.createElement('span'),denominator=document.createElement('span');
+  numerator.className='fx-frac-num';denominator.className='fx-frac-den';
+  fxFractionContent(numerator,part.a,depth+1);fxFractionContent(denominator,part.b,depth+1);
+  frac.append(numerator,denominator);parent.append(frac);
+ }
+}
+function fxStackFractions(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+ while(walker.nextNode()){
+  const n=walker.currentNode;
+  if(n.nodeValue.includes('/')&&!n.parentElement.closest('.katex,.fx-stacked-frac,script,style,svg,button,a,textarea,select,.eyebrow,.fx-source-note'))nodes.push(n)
+ }
+ for(const n of nodes){if(!fxFractionParts(n.nodeValue))continue;const frag=document.createDocumentFragment();fxFractionContent(frag,n.nodeValue);n.replaceWith(frag)}
+}
+
+
+
+
+
+
+const formulaTex = {"r = a₂ − a₁ = 7 − 4 = 3":"r=a_2-a_1=7-4=3","aₙ = a₁ + (n − 1)r":"a_n=a_1+(n-1)r","2B = A + C":"2B=A+C","B = (A + C) / 2":"B=\\frac{A+C}{2}","Sₙ = ((a₁ + aₙ)n) / 2":"S_n=\\frac{(a_1+a_n)n}{2}","q = b₂ / b₁ = 8 / 4 = 2":"q=\\frac{b_2}{b_1}=\\frac84=2","bₙ = b₁ · qⁿ⁻¹":"b_n=b_1\\cdot q^{n-1}","B² = A · C":"B^2=A\\cdot C","Sₙ = b₁ · (qⁿ − 1)/(q − 1),   q ≠ 1":"S_n=b_1\\frac{q^n-1}{q-1},\\quad q\\ne1","Sₙ = n · b₁":"S_n=nb_1"};
+const renderDemoMath=()=>{if(!window.katex)return;document.querySelectorAll('.theory .formula').forEach(node=>{const key=node.textContent.trim().replace(/\s+/g,' ');const pair=Object.entries(formulaTex).find(([k])=>k.replace(/\s+/g,' ')===key);if(pair)try{katex.render(pair[1],node,{displayMode:true,throwOnError:true,trust:false})}catch{}})};
+const labType=document.getElementById('labType'),labFirst=document.getElementById('labFirst'),labRatio=document.getElementById('labRatio'),labCount=document.getElementById('labCount');
+function drawLab(){
+const g=labType.value==='g';labRatio.min=g?1:-5;if(g&&+labRatio.value<1)labRatio.value=2;
+const a=+labFirst.value,r=+labRatio.value,n=+labCount.value,terms=Array.from({length:n},(_,i)=>g?a*r**i:a+i*r);
+document.getElementById('labFirstOut').textContent=a;document.getElementById('labRatioOut').textContent=r;document.getElementById('labCountOut').textContent=n;
+const train=document.getElementById('labTrain');train.classList.toggle('gold',g);train.replaceChildren();
+terms.forEach((v,i)=>{if(i){const arrow=document.createElement('i');arrow.textContent=(g?'×':r>=0?'+':'')+r+' →';train.append(arrow)}const cell=document.createElement('span');cell.textContent=v;train.append(cell)});
+document.getElementById('labLast').textContent=(g?'b':'a')+n+' = '+terms[n-1];document.getElementById('labSum').textContent='S'+n+' = '+terms.reduce((x,y)=>x+y,0);
+}
+[labType,labFirst,labRatio,labCount].forEach(x=>x.addEventListener('input',drawLab));drawLab();
+window.addEventListener('load',()=>{renderDemoMath();fxStackFractions(document.querySelector('.wrap'))},{once:true});
 
 const solved=[
  {title:'Exercițiul 1 — determinăm necunoscuta',statement:'x + 2, 7, 2x sunt în progresie aritmetică. Determină x.',steps:['<b>Pasul 1. Recunoaștem situația.</b> Avem trei termeni consecutivi, deci folosim 2B = A + C.','<b>Pasul 2. Înlocuim.</b> 2·7 = (x+2)+2x.','<b>Pasul 3. Rezolvăm.</b> 14 = 3x+2 → 12 = 3x → <b>x = 4</b>.','<b>Verificăm.</b> Obținem 6, 7, 8. Diferențele sunt 1 și 1.']},
@@ -112,7 +216,7 @@ const quiz=[
  ['Dacă b₁=4 și q=2, atunci b₃ este:',['16','8','12','32'],0,'b₃ = 4·2² = 16.'],
  ['Dacă q=1, suma primilor n termeni geometrici este:',['n·b₁','b₁(qⁿ−1)/(q−1)','b₁+n','b₁ⁿ'],0,'Toți termenii sunt egali cu b₁, deci suma este n·b₁.']
 ];
-let qi=0,score=0,locked=false;function renderQuiz(){locked=false;const q=quiz[qi];document.getElementById('quizCount').textContent=`Întrebarea ${qi+1} / ${quiz.length}`;document.getElementById('quizBar').style.width=`${(qi/quiz.length)*100}%`;document.getElementById('quizQuestion').textContent=q[0];const box=document.getElementById('quizOptions');box.innerHTML='';document.getElementById('quizFeedback').classList.remove('show');q[1].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(i);box.appendChild(b);});}function answer(i){if(locked)return;locked=true;const q=quiz[qi];[...document.querySelectorAll('#quizOptions button')].forEach((b,j)=>{if(j===q[2])b.classList.add('correct');if(j===i&&i!==q[2])b.classList.add('wrong');});if(i===q[2])score++;const f=document.getElementById('quizFeedback');f.classList.add('show');f.innerHTML=`${q[3]}<div class="solve-actions"><button class="btn primary" id="quizNext">${qi===quiz.length-1?'Vezi rezultatul':'Următoarea'}</button></div>`;document.getElementById('quizNext').onclick=()=>{if(qi<quiz.length-1){qi++;renderQuiz();}else{document.getElementById('quizBar').style.width='100%';document.getElementById('quizQuestion').textContent=`Rezultat: ${score}/${quiz.length}`;document.getElementById('quizOptions').innerHTML='';f.innerHTML=score>=5?'Foarte bine. Ai înțeles diferența dintre progresia aritmetică și cea geometrică.':'Mai treci o dată prin secțiunea „Învață”, apoi reia quiz-ul.';}};}document.getElementById('quizRestart').onclick=()=>{qi=0;score=0;renderQuiz();};renderQuiz();
+let qi=0,score=0,locked=false;function renderQuiz(){locked=false;const q=quiz[qi];document.getElementById('quizCount').textContent=`Întrebarea ${qi+1} / ${quiz.length}`;document.getElementById('quizBar').style.width=`${(qi/quiz.length)*100}%`;document.getElementById('quizQuestion').textContent=q[0];const box=document.getElementById('quizOptions');box.innerHTML='';document.getElementById('quizFeedback').classList.remove('show');q[1].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(i);box.appendChild(b);fxStackFractions(b);});fxStackFractions(document.getElementById('quizQuestion'));}function answer(i){if(locked)return;locked=true;const q=quiz[qi];[...document.querySelectorAll('#quizOptions button')].forEach((b,j)=>{if(j===q[2])b.classList.add('correct');if(j===i&&i!==q[2])b.classList.add('wrong');});if(i===q[2])score++;const f=document.getElementById('quizFeedback');f.classList.add('show');f.innerHTML=`${q[3]}<div class="solve-actions"><button class="btn primary" id="quizNext">${qi===quiz.length-1?'Vezi rezultatul':'Următoarea'}</button></div>`;document.getElementById('quizNext').onclick=()=>{if(qi<quiz.length-1){qi++;renderQuiz();}else{document.getElementById('quizBar').style.width='100%';document.getElementById('quizQuestion').textContent=`Rezultat: ${score}/${quiz.length}`;document.getElementById('quizOptions').innerHTML='';f.innerHTML=score>=5?'Foarte bine. Ai înțeles diferența dintre progresia aritmetică și cea geometrică.':'Mai treci o dată prin secțiunea „Învață”, apoi reia quiz-ul.';}};}document.getElementById('quizRestart').onclick=()=>{qi=0;score=0;renderQuiz();};renderQuiz();
 window.FormulaXUniversalEditor?.ready().then(()=>{window.FormulaXUniversalEditor.patchModel({quiz});window.FormulaXUniversalEditor.registerModel({quiz});renderQuiz();});
 </script>
 </body>
