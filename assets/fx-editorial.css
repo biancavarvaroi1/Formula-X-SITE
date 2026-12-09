@@ -14,3 +14,53 @@ html{scroll-padding-top:80px}body.fx-editorial{background:var(--fx-paper)!import
 .fx-lesson-editorial{background:var(--fx-paper)!important}.fx-lesson-editorial .hero h1,.fx-lesson-editorial .fxl-hero h1,.fx-lesson-editorial .section-head h2{font-family:Georgia,serif!important}.fx-lesson-editorial .fx-editorial-return{margin:12px auto;max-width:1100px;padding:0 18px;font-size:13px}.fx-lesson-editorial .fx-editorial-return a{color:var(--fx-accent);text-decoration:none;font-weight:700}
 @media(max-width:600px){.fx-library-shell{padding:18px 4% 48px}.fx-editorial-head{padding:20px 0}.fx-sitebar{padding:14px 5%;gap:10px}.fx-sitebar nav{gap:12px;font-size:13px}.fx-lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fx-lib-grid .fxl-course-copy{padding:11px;gap:7px}.fx-lib-grid .fxl-cover{aspect-ratio:1/1}.fx-lib-grid h3{font-size:17px}.fx-lib-grid .fxl-btn{font-size:12px;padding:9px 10px;width:100%;text-align:center}.fx-lib-grid .fxl-note,.fx-lib-grid p{font-size:12px}.fx-lib-controls{padding:13px;gap:9px}.fx-editorial .fx-quick-library{margin:12px 4%;padding:15px}.fx-editorial #main-nav a{min-height:44px}.fx-math .chapter{min-width:0}}
 @media(max-width:340px){.fx-lib-grid{grid-template-columns:1fr}}
+
+/* Edition 2 — coherent typography, accessible navigation and narrow-screen layout. */
+body.fx-editorial{margin:0;line-height:1.55}
+.fx-editorial .fx-sitebar{position:relative}
+.fx-editorial .fx-sitebar nav a{padding:9px 0}
+.fx-romana-only .hero-main-title{max-width:760px;line-height:1.08!important}
+.fx-romana-only .hero-banner-section{min-height:0!important;padding:clamp(28px,6vw,80px) 5%!important}
+.fx-romana-only .hero-cta-row{gap:10px}
+.fx-romana-only .hero-cta-row button{min-height:46px}
+.fx-romana-only .hero-logo-img{object-fit:contain;max-height:230px}
+.fx-romana-only .home-program-copy h2,.fx-romana-only .home-tests-promo h2,.fx-romana-only .home-free-session h2,.fx-romana-only .home-social-section h2{font-family:Georgia,serif!important;letter-spacing:-.02em;color:var(--fx-accent)!important}
+.fx-romana-only .home-tests-promo,.fx-romana-only .home-tests-promo-wrap,.fx-romana-only .home-free-session,.fx-romana-only .home-social-section{background:var(--fx-paper)!important;color:var(--fx-ink)!important}
+.fx-romana-only .home-tests-promo p,.fx-romana-only .home-tests-promo h2 span,.fx-romana-only .home-tests-promo-meta span,.fx-romana-only .seo-resource-link a,.fx-romana-only .seo-site-footer p{color:var(--fx-muted)!important}
+.fx-romana-only .home-tests-promo-meta span,.fx-romana-only .home-program-facts span{background:var(--fx-white)!important;border:1px solid var(--fx-line)!important;box-shadow:none!important}
+.fx-romana-only .romana-page-bg,.fx-romana-only #view-cont,.fx-romana-only #view-camera-studiu,.fx-romana-only #view-teste{background:var(--fx-paper)!important}
+.fx-romana-only .fx-quick-library{max-width:1100px;width:calc(100% - 32px);margin:20px auto}
+.fx-romana-only .fx-auth-shell,.fx-romana-only .fx-stat-card,.fx-romana-only .fx-dashboard,.fx-romana-only .simple-year-box,.fx-romana-only .simple-tests-title-band{box-shadow:none!important;border-color:var(--fx-line)!important}
+.fx-romana-only .simple-tests-title-band{background:var(--fx-soft)!important;color:var(--fx-accent)!important}
+.fx-romana-only .simple-tests-title-band h1,.fx-romana-only .simple-tests-title-band p{color:var(--fx-accent)!important}
+.fx-romana-only .fx-header-auth-actions{flex-wrap:wrap}
+.fx-romana-only #tests-subject-filters{display:none!important}
+.fx-resource-editorial .top,.fx-course-editorial>header{background:var(--fx-white)!important;color:var(--fx-ink)!important;border-bottom:1px solid var(--fx-line)}
+.fx-resource-editorial .top a,.fx-course-editorial>header a{color:var(--fx-accent)!important}
+.fx-resource-editorial .hero,.fx-course-editorial .hero{background:var(--fx-white)!important;color:var(--fx-ink)!important}
+.fx-resource-editorial .hero h1,.fx-course-editorial .hero h1{color:var(--fx-accent)!important;font-family:Georgia,serif!important}
+.fx-resource-editorial .card,.fx-resource-editorial .item,.fx-course-editorial .panel{border-color:var(--fx-line)!important;box-shadow:none!important;border-radius:12px!important;background:var(--fx-white)!important}
+.fx-lesson-editorial{--cream:var(--fx-paper);--paper:var(--fx-white);--ink:var(--fx-ink);--muted:var(--fx-muted);--wine:var(--fx-accent);--border:var(--fx-line);--shadow:none}
+.fx-lesson-editorial .hero,.fx-lesson-editorial .fxl-hero{box-shadow:none!important;border-radius:14px!important}
+.fx-lesson-editorial .hero-art img{object-fit:contain!important}
+.fx-lesson-editorial .hero-art,.fx-lesson-editorial .fxl-cover{min-width:0}
+.fx-lib-grid .fxl-cover img{padding:12px!important}
+.fx-lib-grid .fxl-course-copy p{overflow-wrap:anywhere}
+.fx-math .chapter summary .grade{margin-bottom:4px}
+.fx-math .chapter summary{list-style-position:outside;margin-left:12px}
+.fx-math .chapter summary .note{font-weight:400}
+@media(max-width:600px){
+.fx-romana-only .hero-banner-section{padding:30px 18px!important}
+.fx-romana-only .hero-cta-row button{width:100%;margin:0!important}
+.fx-romana-only .fx-account-library-actions{width:100%}
+.fx-romana-only .fx-account-library-actions a{width:100%;text-align:center}
+.fx-lib-grid{grid-template-columns:1fr}
+.fx-lib-grid .fxl-course{display:grid;grid-template-columns:minmax(100px,34%) minmax(0,1fr);align-items:stretch}
+.fx-lib-grid .fxl-cover{aspect-ratio:auto;height:100%;min-height:155px}
+.fx-lib-grid .fxl-cover img{padding:7px!important}
+.fx-lib-grid .fxl-course-copy{min-width:0;padding:12px}
+.fx-lib-grid .fxl-btn{min-height:42px}
+.fx-lesson-editorial .hero-art{max-height:240px}
+.fx-editorial .fx-sitebar{align-items:flex-start}
+.fx-editorial .fx-sitebar nav{max-width:100%}
+}
