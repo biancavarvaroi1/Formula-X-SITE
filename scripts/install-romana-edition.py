@@ -81,7 +81,7 @@ hub='''<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="vi
 <header class="fx-sitebar"><a href="/" class="fx-wordmark">Formula <b>X</b></a><nav aria-label="Navigare"><a href="/">Acasă</a><a href="/#teste">Teste BAC</a><a href="/#cont">Contul meu</a></nav></header>
 <main class="fx-library-shell"><div class="fx-editorial-head"><div class="fx-kicker">BAC 2027 · Biblioteca Formula X</div><h1>Alege materia.</h1><p>Pregătește-te în ritmul tău. Alege disciplina și explorează lecțiile organizate pe subiecte și capitole.</p></div>
 <div class="fx-subject-grid"><article class="fx-subject-card"><span class="fx-subject-icon" aria-hidden="true">Aa</span><h2>Limba și literatura română</h2><p>Opere literare, eseuri, scheme, texte argumentative și exerciții.</p><p>Profesor: Bianca Varvaroi</p><a class="fx-editorial-btn" href="/biblioteca/romana/">Accesează lecțiile pentru BAC la Română →</a></article>
-<article class="fx-subject-card"><span class="fx-subject-icon" aria-hidden="true">∑</span><h2>Matematică</h2><p>Lecții pe profiluri și capitole, formule, exemple rezolvate și exerciții interactive.</p><a class="fx-editorial-btn" href="/matematica/">Accesează lecțiile pentru BAC la Matematică →</a><a class="fx-demo" href="/lectii/matematica/progresii.html">Lecție gratuită: Progresii →</a></article></div>
+<article class="fx-subject-card"><span class="fx-subject-icon" aria-hidden="true">∑</span><h2>Matematică</h2><p>Lecții pe profiluri și capitole, formule, exemple rezolvate și exerciții interactive.</p><a class="fx-editorial-btn" href="/matematica/">Accesează lecțiile pentru BAC la Matematică →</a></article></div>
 <p class="fx-lib-status">Materialele private se deschid conform drepturilor de acces ale contului tău Formula X.</p></main><footer class="fx-lib-footer">Formula X · Pregătire pentru Bacalaureat</footer></body></html>'''
 write('biblioteca/index.html',hub)
 
@@ -104,7 +104,6 @@ write('lectii/romana/index.html','<!doctype html><html lang="ro"><head><meta cha
 s=decorate(read('matematica/index.html'),'fx-editorial fx-math')
 s=s.replace('<nav><a href="/#cont">','<nav><a href="/biblioteca/">Toate materiile</a> · <a href="/#cont">',1)
 s=s.replace("status('Această secțiune este momentan indisponibilă.');return","status('Biblioteca completă de matematică nu este încă activată pentru acest cont. Lecția gratuită este disponibilă mai jos.');return")
-s=s.replace('</main>','<section class="panel"><h2>Lecție gratuită · Progresii</h2><p>Explorează un exemplu de lecție pentru BAC la matematică.</p><a class="btn" href="/lectii/matematica/progresii.html">Deschide lecția gratuită →</a></section></main>',1)
 write('matematica/index.html',s)
 
 # No redirects of other subjects or test archives; no database mutations.
@@ -260,3 +259,114 @@ assert 'fx-catalog-home' in read('biblioteca/index.html')
 assert 'fx_lesson_catalog' in read('biblioteca/romana/index.html')
 assert 'fx_math_lessons_v1' in read('matematica/index.html')
 print('Formula X premium edition: vertical homepage, navy/gold theme, two lesson entries, BAC archive and no free-session booking.')
+
+
+# Auth-aware demonstration placement and contrast. The public lesson is not a
+# repeated marketing banner and the private lesson permissions are unchanged.
+home=read('index.html')
+home=re.sub(r'<section\b[^>]*class="fx-ha-promo"[^>]*>[\s\S]*?</section>','',home,count=1)
+home=re.sub(r'<section\b[^>]*id="marius-lectie-gratuita"[^>]*>[\s\S]*?</section>','',home,count=1)
+home=re.sub(r'<a\b[^>]*href="/lectii/matematica/progresii\.html"[^>]*>[\s\S]*?</a>','<a href="/matematica/">Biblioteca de matematică →</a>',home)
+write('index.html',home)
+
+p=Path('matematica/index.html')
+math=read(p)
+# Show the demo in precisely one place, and only after confirming no session.
+demo='<div id="fx-math-public-demo" class="fx-demo-inline" hidden><h3>Încearcă o lecție gratuită</h3><p>Progresii aritmetice și geometrice</p><a class="btn secondary" href="/lectii/matematica/progresii.html">Deschide lecția →</a></div>'
+gate_end='id="retry">Am intrat în cont</button></section>'
+assert gate_end in math
+math=math.replace(gate_end,'id="retry">Am intrat în cont</button>'+demo+'</section>',1)
+# A logged-in student without entitlement sees a normal lesson entry, not a
+# promotional card. Other lessons still require the existing server permission.
+access='<section id="fx-math-request" class="panel" hidden><h2>Lecții disponibile</h2><a class="lessonlink fx-normal-lesson" href="/lectii/matematica/progresii.html"><strong>Progresii aritmetice și geometrice</strong><span>Deschide →</span></a><h3>Restul bibliotecii</h3><p>Pentru celelalte lecții ai nevoie de acces acordat de Formula X.</p><a class="btn" href="mailto:formulax05@gmail.com?subject=Solicitare%20acces%20-%20Matematica%20BAC">Solicită acces</a></section>'
+assert '<section id="catalog" hidden>' in math
+math=math.replace('<section id="catalog" hidden>',access+'<section id="catalog" hidden>',1)
+math=math.replace("const clear=()=>{","const clear=()=>{$('fx-math-public-demo').hidden=true;$('fx-math-request').hidden=true;",1)
+math=math.replace("const {data,error}=await sb.auth.getUser();if(ticket!==epoch)return;\nif(error||!data?.user||data.user.is_anonymous){status('');$('gate').hidden=false;return}", """const {data:sessionData,error:sessionError}=await sb.auth.getSession();if(ticket!==epoch)return;
+if(sessionError)throw sessionError;
+if(!sessionData?.session||sessionData.session.user?.is_anonymous){status('');$('gate').hidden=false;$('fx-math-public-demo').hidden=false;return}
+const {data,error}=await sb.auth.getUser();if(ticket!==epoch)return;
+if(error||!data?.user){status('Nu am putut verifica sesiunea. Reîncearcă.');$('gate').hidden=false;return}
+if(data.user.is_anonymous){status('');$('gate').hidden=false;$('fx-math-public-demo').hidden=false;return}""",1)
+old="clear();status('Biblioteca completă este momentan în pregătire pentru elevi. Poți accesa lecția gratuită de mai jos.');return"
+assert old in math
+math=math.replace(old,"status('');$('fx-math-request').hidden=false;return",1)
+math=math.replace("if(!lessons.length){status('Biblioteca de matematică este momentan în previzualizare privată. Accesul elevilor nu este încă disponibil.');$('catalog').hidden=true;return;}","if(!lessons.length){status('');$('catalog').hidden=true;$('fx-math-request').hidden=false;return;}",1)
+math=math.replace("if(r.error||!r.data){status('Lecția nu a putut fi deschisă.');return}","if(r.error||!r.data){status('Lecția nu a putut fi deschisă. Verifică dacă ai acces sau solicită acces echipei Formula X.');return}",1)
+math=math.replace("if(event==='SIGNED_OUT'){++epoch;clear();status('');$('gate').hidden=false}else if(event==='SIGNED_IN'&&session?.user?.id!==user?.id){setTimeout(init,0)}","if(event==='SIGNED_OUT'){++epoch;clear();status('');$('gate').hidden=false;$('fx-math-public-demo').hidden=false}else if(event==='SIGNED_IN'&&session?.user?.id!==user?.id){$('fx-math-public-demo').hidden=true;$('gate').hidden=true;setTimeout(init,0)}",1)
+assert math.count('id="fx-math-public-demo"')==1
+assert "$('fx-math-public-demo').hidden=false" in math
+assert "fxPrivatePreviewStaff" in math and "fx_math_lessons_v1" in math
+assert 'Lecție gratuită · Progresii' not in math
+write(p,math)
+
+# Give the standalone lesson an ordinary title; no promotion at the end.
+p=Path('lectii/matematica/progresii.html')
+lesson=read(p).replace('Progresii — lecție gratuită Formula X','Progresii | Formula X')
+lesson=re.sub(r'Lecție gratuită · (?:Marius Benga|Formula X)','Matematică · Formula X',lesson)
+lesson=lesson.replace('Material demonstrativ Formula X · Matematică · Progresii aritmetice și geometrice.','Formula X · Matematică · Progresii aritmetice și geometrice.')
+lesson=lesson.replace('← Înapoi la Matematică','← Biblioteca de matematică')
+write(p,lesson)
+
+# For signed-in Romanian readers, a public lesson is displayed like an ordinary
+# accessible lesson. Only presentation changes, not the underlying permissions.
+p=Path('biblioteca/romana/index.html')
+roman=read(p)
+roman=roman.replace("loaded=false,subject=''","loaded=false,signedIn=false,subject=''",1)
+roman=roman.replace("core.catalogMarkup(list,'romana',staff)","core.catalogMarkup(list.map(l=>signedIn&&l.access?.state==='demo'?{...l,access:{...l.access,state:'active'}}:l),'romana',staff)",1)
+roman=roman.replace("try{await core.linkAccount();const result=await core.rpc('fx_lesson_catalog');","try{const {data:{session}}=await core.sb().auth.getSession();if(id!==request)return;signedIn=!!session?.user&&!session.user.is_anonymous;await core.linkAccount();const result=await core.rpc('fx_lesson_catalog');",1)
+roman=roman.replace('Catalogul complet nu s-a putut încărca. Poți deschide lecția demonstrativă.','Catalogul complet nu s-a putut încărca. Reîncearcă mai târziu.',1)
+assert 'signedIn=false' in roman and "state:'active'" in roman
+write(p,roman)
+
+# One consistent palette: dark-on-light for study surfaces, light-on-navy for
+# dark sections. Gold is an accent, never light text on pale blue or white.
+contrast="""
+.fx-editorial{--fx-ink:#10243e;--fx-accent:#193b65;--fx-muted:#455b73;--fx-line:#d0dce9;--fx-soft:#eaf1f9;--fx-gold:#805c24}
+.fx-editorial .fx-demo-inline{border-top:1px solid #d0dce9;margin-top:22px;padding-top:18px}
+.fx-editorial .fx-demo-inline h3,.fx-editorial .fx-normal-lesson{color:#193b65}
+.fx-editorial .fx-demo-inline p,.fx-editorial #fx-math-request p{color:#455b73}
+.fx-editorial .fx-normal-lesson{text-decoration:none;box-sizing:border-box;align-items:center;gap:12px}
+.fx-editorial .fx-normal-lesson span{font-size:13px;font-weight:650;color:#193b65}
+.fx-editorial .fx-math .fx-study-tab,.fx-math .fx-study-tab{color:#334d68!important;background:#eaf1f9!important}
+.fx-math .fx-study-steps{background:#e2ebf5!important}
+.fx-math .fx-study-tab[aria-pressed=true]{background:#193b65!important;color:#fff!important;border-color:#193b65!important}
+.fx-math .fx-study-tab[aria-pressed=true] small{color:#e3edf8!important}
+.fx-math .fx-study-step-number{background:#d6e5f4!important;color:#193b65!important}
+.fx-math .fx-study-tab[aria-pressed=true] .fx-study-step-number{background:#d9b66d!important;color:#10243e!important}
+.fx-math .fx-study-tab small,.fx-math .fx-source-note,.fx-math .fx-lesson-number{color:#455b73!important}
+.fx-math .formula,.fx-math .worked,.fx-math .fx-formula-card,.fx-math .fx-more-theory,.fx-math .fx-lesson-row{background:#f3f7fc!important;color:#10243e!important;border-color:#d0dce9!important}
+.fx-math .formula{border-left-color:#193b65!important}
+.fx-math .fx-catalog-tree h2,.fx-math .fx-chapter-tile strong,.fx-math .fx-tile-arrow,.fx-math .fx-live-progress,.fx-math .worked strong,.fx-math summary{color:#193b65!important}
+.fx-math .fx-chapter-tile{background:#fff!important;color:#10243e!important;border-color:#d0dce9!important}
+.fx-math .btn{background:#193b65!important;color:#fff!important}
+.fx-math .btn.secondary{background:#eaf1f9!important;color:#193b65!important}
+.fx-math .answer{background:#eaf3ed!important;color:#24543a!important;border-left-color:#47765a!important}
+.fx-math .warning{background:#fcf4e3!important;color:#634619!important}
+.fx-math .quiz .correct{background:#e5f3ea!important;color:#24543a!important}
+.fx-math .quiz .incorrect{background:#fcebe8!important;color:#8b332c!important}
+.fx-bac #view-acasa .home-bac-head h2,.fx-bac #view-acasa .home-bac-head h2 span,.fx-bac #view-acasa .home-bac-head p{color:#edf4fc!important}
+.fx-bac #view-acasa .home-bac-eyebrow,.fx-bac #view-acasa .home-bac-head h2 span{color:#e4c384!important}
+.fx-bac #view-acasa .home-bac-highlight,.fx-bac #view-acasa .home-bac-row,.fx-bac #view-acasa .home-bac-calendar{background:#17334d!important;border-color:#a8c6e240!important}
+.fx-bac #view-acasa .home-bac-highlight-date,.fx-bac #view-acasa .home-bac-date{color:#e4c384!important}
+.fx-bac #view-acasa .home-bac-highlight-title,.fx-bac #view-acasa .home-bac-event,.fx-bac #view-acasa .home-bac-event strong,.fx-bac #view-acasa .home-bac-footer{color:#edf4fc!important}
+.fx-bac #view-acasa .home-bac-row.is-written{background:#23445f!important;border-color:#d9b66d70!important}
+.fx-bac #view-acasa .bac-countdown-box strong,.fx-bac #view-acasa .bac-countdown-box span{color:#f2f6fb!important}
+.fx-bac #view-acasa .home-tests-promo-badge{background:#1b3650!important;color:#e4c384!important;border-color:#a8c6e240!important}
+.fx-bac :is(#view-teste,#view-cont,#view-camera-studiu) .simple-tests-title-band :is(h1,h2,p,span){color:#193b65!important}
+.fx-bac .fx-account-hero :is(h1,h2,p),.fx-bac .fx-study-hero :is(h1,h2,p){color:#193b65!important}
+.fx-catalog-home .fx-subject-card .fx-subject-icon{color:#dfbc76!important}
+.fx-editorial a:focus-visible,.fx-editorial button:focus-visible{outline:2px solid #3873ac;outline-offset:3px}
+"""
+write('assets/fx-editorial.css',read('assets/fx-editorial.css')+contrast)
+# Bust the old stylesheet cache, including on iPhone.
+for p in [Path('index.html'),Path('biblioteca/index.html'),Path('biblioteca/romana/index.html'),Path('matematica/index.html'),Path('cursuri/index.html'),*Path('lectii').rglob('*.html'),*Path('teste').rglob('*.html'),*Path('materii').rglob('*.html'),*Path('modele-2027').rglob('*.html')]:
+    content=read(p)
+    if 'fx-editorial.css?v=5' in content:write(p,content.replace('fx-editorial.css?v=5','fx-editorial.css?v=6'))
+for p in ('matematica/index.html','biblioteca/romana/index.html'):
+    for js in re.findall(r'<script>\s*([\s\S]*?)</script>',read(p)):
+        with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
+            f.write(js);f.flush();subprocess.run(['node','--check',f.name],check=True)
+assert '/lectii/matematica/progresii.html' not in read('biblioteca/index.html')
+assert '/lectii/matematica/progresii.html' not in read('index.html')
+print('Single signed-out demo, neutral signed-in lesson, protected access preserved, contrast fixes.')
