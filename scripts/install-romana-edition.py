@@ -375,3 +375,11 @@ for p in ('matematica/index.html','biblioteca/romana/index.html'):
 assert '/lectii/matematica/progresii.html' not in read('biblioteca/index.html')
 assert '/lectii/matematica/progresii.html' not in read('index.html')
 print('Single signed-out demo, neutral signed-in lesson, protected access preserved, contrast fixes.')
+
+# The Pages build also supports the release-archive version of the account page.
+home = read('index.html')
+delete_account_script = '<script defer src="/assets/fx-delete-account.js"></script>'
+if delete_account_script not in home:
+    assert 'id="fx-logout"' in home and '</body>' in home
+    before, end, after = home.rpartition('</body>')
+    write('index.html', before + delete_account_script + '\n' + end + after)
