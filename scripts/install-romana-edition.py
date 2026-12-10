@@ -383,3 +383,37 @@ if delete_account_script not in home:
     assert 'id="fx-logout"' in home and '</body>' in home
     before, end, after = home.rpartition('</body>')
     write('index.html', before + delete_account_script + '\n' + end + after)
+
+# Final authorization gate: deny by default, including direct lesson URLs.
+p=Path('matematica/index.html')
+math=read(p)
+old_check=re.compile(r"const fxPrivatePreviewStaff=await sb\.from\('staff_accounts'\).*?(?=try\{const saved=localStorage)",re.S)
+assert len(old_check.findall(math))==1, 'Expected exactly one old math authorization check'
+math=old_check.sub("""const accessCheck=await sb.rpc('fx_math_access_status');if(ticket!==epoch)return;
+const rights=accessCheck.error?null:accessCheck.data;
+const accessPanel=$('fx-math-request');accessPanel.hidden=false;
+for(const link of accessPanel.querySelectorAll('a.lessonlink')){if(link.getAttribute('href')==='/lectii/matematica/progresii.html')continue;if(!rights?.allowed){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.style.cursor='not-allowed';link.querySelector('span').textContent='🔒 Acces necesar';}}
+const requestIntro=accessPanel.querySelector('section');
+if(rights?.allowed){requestIntro.hidden=true;}
+if(rights?.admin){const adminLink=document.createElement('a');adminLink.className='btn';adminLink.href='/matematica/acces.html';adminLink.textContent='Administrează accesul elevilor';accessPanel.prepend(adminLink);}
+if(!rights?.allowed){status(accessCheck.error?'Accesul nu a putut fi verificat. Lecțiile private rămân blocate.':'');return}
+""",math,count=1)
+# Restore anchor href on subsequent in-page login by resetting the DOM from its initial copy.
+math=math.replace("const clear=()=>{","const fxMathRequestOriginal=$('fx-math-request').innerHTML;\nconst clear=()=>{$('fx-math-request').innerHTML=fxMathRequestOriginal;",1)
+# Retain the standalone authorized lessons even when the legacy catalogue is empty/unavailable.
+math=math.replace("if(ls.error||ps.error)throw Error('Biblioteca nu este încă activată sau nu poate fi încărcată. Reîncearcă mai târziu.');","if(ls.error||ps.error){status('');$('catalog').hidden=true;return;}",1)
+# Keep the standalone list visible with the legacy catalogue. Hide it while reading a legacy lesson.
+math=math.replace("status('');active=l;$('catalog').hidden=true;","status('');active=l;$('fx-math-request').hidden=true;$('catalog').hidden=true;",1)
+# Legacy back function may be different between releases; restore list when returning to catalogue.
+math=math.replace("function back(){","function back(){$('fx-math-request').hidden=false;",1)
+assert "sb.rpc('fx_math_access_status')" in math
+write(p,math)
+# Replace standalone paid HTML with authenticated loader, never ship the protected body.
+for p in Path('.').rglob('*.html'):
+    if p.parent.name!='matematica' or p.parent.parent.name!='lectii' or p.name=='progresii.html': continue
+    if p.name=='index.html': continue
+    write(p,read('assets/fx-math-private-shell.html').replace('__FX_SLUG__',p.stem))
+for js in re.findall(r'<script>\s*([\s\S]*?)</script>',read('matematica/index.html')):
+    with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
+        f.write(js);f.flush();subprocess.run(['node','--check',f.name],check=True)
+print('Math access defaults to denied; direct paid lessons use the RLS-protected database.')
