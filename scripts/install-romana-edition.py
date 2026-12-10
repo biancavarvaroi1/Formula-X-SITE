@@ -272,7 +272,7 @@ write('index.html',home)
 p=Path('matematica/index.html')
 math=read(p)
 # Show the demo in precisely one place, and only after confirming no session.
-demo='<div id="fx-math-public-demo" class="fx-demo-inline" hidden><h3>Încearcă o lecție gratuită</h3><p>Progresii aritmetice și geometrice</p><a class="btn secondary" href="/lectii/matematica/progresii.html">Deschide lecția →</a></div>'
+demo='<div id="fx-math-public-demo" class="fx-demo-inline" hidden><h3>Încearcă lecțiile gratuite</h3><p>Progresii aritmetice și geometrice</p><a class="btn secondary" href="/lectii/matematica/progresii.html">Deschide lecția →</a><p>Numere complexe</p><a class="btn secondary" href="/lectii/matematica/numere-complexe.html">Deschide lecția →</a></div>'
 gate_end='id="retry">Am intrat în cont</button></section>'
 assert gate_end in math
 math=math.replace(gate_end,'id="retry">Am intrat în cont</button>'+demo+'</section>',1)
@@ -392,9 +392,9 @@ assert len(old_check.findall(math))==1, 'Expected exactly one old math authoriza
 math=old_check.sub("""const accessCheck=await sb.rpc('fx_math_access_status');if(ticket!==epoch)return;
 const rights=accessCheck.error?null:accessCheck.data;
 const accessPanel=$('fx-math-request');accessPanel.hidden=false;
-for(const link of accessPanel.querySelectorAll('a.lessonlink')){if(link.getAttribute('href')==='/lectii/matematica/progresii.html')continue;if(!rights?.allowed){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.style.cursor='not-allowed';link.querySelector('span').textContent='🔒 Acces necesar';}}
+for(const link of accessPanel.querySelectorAll('a.lessonlink')){if(['/lectii/matematica/progresii.html','/lectii/matematica/numere-complexe.html'].includes(link.getAttribute('href')))continue;if(!rights?.allowed){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.style.cursor='not-allowed';link.querySelector('span').textContent='🔒 Acces necesar';}}
 const requestIntro=accessPanel.querySelector('section');
-if(rights?.allowed){requestIntro.hidden=true;}
+if(rights?.allowed){for(const node of requestIntro.querySelectorAll('h3,p,a.btn'))node.hidden=true;}
 if(rights?.admin){const adminLink=document.createElement('a');adminLink.className='btn';adminLink.href='/matematica/acces.html';adminLink.textContent='Administrează accesul elevilor';accessPanel.prepend(adminLink);}
 if(!rights?.allowed){status(accessCheck.error?'Accesul nu a putut fi verificat. Lecțiile private rămân blocate.':'');return}
 """,math,count=1)
@@ -410,10 +410,16 @@ assert "sb.rpc('fx_math_access_status')" in math
 write(p,math)
 # Replace standalone paid HTML with authenticated loader, never ship the protected body.
 for p in Path('.').rglob('*.html'):
-    if p.parent.name!='matematica' or p.parent.parent.name!='lectii' or p.name=='progresii.html': continue
+    if p.parent.name!='matematica' or p.parent.parent.name!='lectii' or p.name in ('progresii.html','numere-complexe.html'): continue
     if p.name=='index.html': continue
     write(p,read('assets/fx-math-private-shell.html').replace('__FX_SLUG__',p.stem))
 for js in re.findall(r'<script>\s*([\s\S]*?)</script>',read('matematica/index.html')):
     with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
         f.write(js);f.flush();subprocess.run(['node','--check',f.name],check=True)
 print('Math access defaults to denied; direct paid lessons use the RLS-protected database.')
+
+# Verify the new public exception without weakening the remaining protected routes.
+assert '/lectii/matematica/numere-complexe.html' in read('matematica/index.html')
+assert 'fx_math_private_pages_v1' not in read('lectii/matematica/numere-complexe.html')
+for slug in ('progresii-aritmetice','progresii-geometrice','radicali','logaritmi'):
+    assert 'fx_math_private_pages_v1' in read(f'lectii/matematica/{slug}.html')
