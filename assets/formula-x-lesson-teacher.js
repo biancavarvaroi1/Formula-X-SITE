@@ -27,12 +27,144 @@
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   }
   function groupCount(slug){return catalog.grants.filter(g=>g.lesson_slug===slug && g.group_id && g.enabled && ctx.groups.some(x=>x.id===g.group_id&&x.active)).length;}
+
+  // Bulk operations reuse the existing server-enforced permissions and never alter
+  // unrelated rules. Mathematics currently has a library-wide administrator RPC.
+  let bulkState=null;
+  const bulkLabel={romana:'Română',matematica:'Matematică'};
+  function openBulk(prefill=''){
+    if(!ctx)return;
+    const subjects=['romana','matematica'].filter(s=>ctx.staff.role==='admin'||ctx.staff.subject===s);
+    const subject=subjects.includes(prefill)?prefill:subjects.includes(ctx.subject)?ctx.subject:subjects[0];
+    if(!subject)return;
+    bulkState={subject,type:'group',targets:new Set(),lessons:new Set(),busy:false,context:ctx};
+    ctx.openModal('Gestionare acces la lecții', '<div id="fxlt-bulk"></div>', '<button class="btn btn-soft" data-fx-action="closeModal">Închide</button>');
+    renderBulk();
+  }
+  function bulkEntities(){
+    const b=bulkState;
+    return (b.type==='group'?ctx.groups:ctx.students).filter(x=>x.subject===b.subject&&(b.type==='group'?x.active:!x.archived_at));
+  }
+  function bulkLessons(){return catalog.lessons.filter(l=>l.subject===bulkState.subject);}
+  function bulkMath(){return bulkState.subject==='matematica';}
+  function renderBulk(){
+    const b=bulkState,node=document.getElementById('fxlt-bulk');if(!node||!ctx||!b)return;
+    const subjects=['romana','matematica'].filter(s=>ctx.staff.role==='admin'||ctx.staff.subject===s);
+    const math=bulkMath();
+    node.innerHTML='<style>.fxbulk-list{max-height:250px;overflow:auto;border:1px solid #d5dce5;border-radius:12px;padding:8px}.fxbulk-list label{display:flex;align-items:flex-start;gap:8px;padding:9px;border-bottom:1px solid #e7eaf0;cursor:pointer}.fxbulk-list label:last-child{border:0}.fxbulk-list input[type=checkbox]{width:auto;margin:4px 0;flex:none}.fxbulk-list small{display:block;color:#546176;font-size:12px}.fxbulk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.fxbulk-row input{min-width:0;flex:1}.fxbulk-note{padding:10px 12px;border-radius:10px;background:#f2f5fa;color:#233854}.fxbulk-progress{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}.fxbulk-disabled{opacity:.65}</style>'
+      +'<div class="field"><label>1. Materia</label><select id="fxbulk-subject">'+subjects.map(s=>'<option value="'+s+'" '+(b.subject===s?'selected':'')+'>'+bulkLabel[s]+'</option>').join('')+'</select></div>'
+      +(math?'<p class="fxbulk-note"><strong>Matematică · biblioteca privată completă</strong><br>Accesul se acordă de administrator pentru întreaga bibliotecă, nu pentru o singură lecție. Lecțiile gratuite rămân gratuite. Pentru grupe, operația se aplică elevilor activi existenți în momentul salvării; elevii adăugați ulterior nu preiau automat acest drept.</p>':'<p class="fxbulk-note">Selectează una sau mai multe grupe ori mai mulți elevi și lecțiile dorite. Accesul pe grupă se transmite automat membrilor eligibili, inclusiv celor adăugați ulterior. Se modifică numai selecția ta.</p>')
+      +'<div class="field"><label>2. Cui îi modifici accesul?</label><select id="fxbulk-type"><option value="group" '+(b.type==='group'?'selected':'')+'>Grupe</option><option value="student" '+(b.type==='student'?'selected':'')+'>Elevi individuali</option></select></div>'
+      +'<div class="fxbulk-row"><input id="fxbulk-target-search" type="search" placeholder="Caută nume sau email" aria-label="Caută beneficiari"><button class="btn btn-soft btn-sm" data-fxbulk="all-targets">Selectează rezultatele</button><button class="btn btn-soft btn-sm" data-fxbulk="clear-targets">Deselectează</button></div><div class="fxbulk-list" id="fxbulk-targets"></div>'
+      +(math?'':'<div class="field"><label>3. Lecțiile</label></div><div class="fxbulk-row"><input id="fxbulk-lesson-search" type="search" placeholder="Caută lecții, opere, capitole" aria-label="Caută lecții"><button class="btn btn-soft btn-sm" data-fxbulk="all-lessons">Selectează rezultatele</button><button class="btn btn-soft btn-sm" data-fxbulk="clear-lessons">Deselectează</button></div><div class="fxbulk-list" id="fxbulk-lessons"></div>')
+      +'<div class="field"><label>'+ (math?'3.':'4.') +' Acțiune</label><select id="fxbulk-mode"><option value="enabled">Acordă acces</option><option value="disabled">Retrage accesul</option>'+(!math&&b.type==='student'?'<option value="inherit">Elimină excepția individuală (preia accesul grupei)</option>':'')+'</select></div>'
+      +(math?'':'<div class="fxlt-dates" id="fxbulk-dates"><label>De la (opțional)<input id="fxbulk-start" type="datetime-local"></label><label>Până la (opțional)<input id="fxbulk-end" type="datetime-local"></label></div>')
+      +'<p id="fxbulk-summary" class="fxbulk-note" aria-live="polite"></p><button class="btn btn-primary" data-fxbulk="apply">Aplică selecția</button><p id="fxbulk-status" class="fxbulk-progress" role="status" aria-live="polite"></p>';
+    drawBulkLists();
+  }
+  function bulkFiltered(kind){
+    const q=(document.getElementById('fxbulk-'+(kind==='targets'?'target':'lesson')+'-search')?.value||'').trim().toLocaleLowerCase('ro');
+    return (kind==='targets'?bulkEntities():bulkLessons()).filter(x=>[x.title,x.name,x.full_name,x.email,x.slug].filter(Boolean).join(' ').toLocaleLowerCase('ro').includes(q));
+  }
+  function drawBulkLists(){
+    const b=bulkState;if(!b)return;
+    const t=document.getElementById('fxbulk-targets'),l=document.getElementById('fxbulk-lessons');if(!t)return;
+    t.innerHTML=bulkFiltered('targets').map(x=>{
+      const members=ctx.members.filter(m=>m.group_id===x.id);
+      const active=ctx.students.filter(s=>members.some(m=>m.enrollment_id===s.id)&&s.status==='activ'&&!s.archived_at).length;
+      const note=b.type==='group'?active+' elevi activi din '+members.length:(x.email||'Email lipsă')+' · '+(x.status==='activ'?'Activ':x.status||'Statut necunoscut');
+      return '<label><input type="checkbox" data-fxbulk-target="'+e(x.id)+'" '+(b.targets.has(x.id)?'checked':'')+'><span>'+e(x.name||x.full_name)+'<small>'+e(note)+'</small></span></label>';
+    }).join('')||'<p>Niciun rezultat.</p>';
+    if(l)l.innerHTML=bulkFiltered('lessons').map(x=>{
+      const states=[...b.targets].map(id=>grantFor(x.slug,b.type,id));
+      const n=states.filter(g=>g?.enabled).length;
+      return '<label><input type="checkbox" data-fxbulk-lesson="'+e(x.slug)+'" '+(b.lessons.has(x.slug)?'checked':'')+'><span>'+e(x.title)+'<small>'+e(x.enabled?'Lecție activă':'Lecție oprită global')+(states.length?' · Reguli directe permise: '+n+'/'+states.length:'')+'</small></span></label>';
+    }).join('')||'<p>Nicio lecție găsită.</p>';
+    updateBulkSummary();
+  }
+  function updateBulkSummary(){
+    const b=bulkState,n=document.getElementById('fxbulk-summary');if(!b||!n)return;
+    n.textContent=b.targets.size+' '+(b.type==='group'?'grupe':'elevi')+' selectați'+(bulkMath()?' · Biblioteca privată completă':' · '+b.lessons.size+' lecții · '+b.targets.size*b.lessons.size+' reguli selectate');
+  }
+  function bulkStatus(text){const n=document.getElementById('fxbulk-status');if(n)n.textContent=text;}
+  async function applyBulk(){
+    const b=bulkState;if(!ctx||!b||b.busy)return;
+    const c=ctx,math=bulkMath(),mode=document.getElementById('fxbulk-mode').value;
+    const targets=bulkEntities().filter(x=>b.targets.has(x.id));
+    const selected=math?[]:bulkLessons().filter(x=>b.lessons.has(x.slug));
+    if(!targets.length||(!math&&!selected.length)){bulkStatus('Selectează beneficiarii și lecțiile.');return;}
+    if(!['enabled','disabled','inherit'].includes(mode)||mode==='inherit'&&(math||b.type!=='student'))return;
+    const start=document.getElementById('fxbulk-start')?.value,end=document.getElementById('fxbulk-end')?.value;
+    const startsAt=mode==='enabled'&&start?new Date(start).toISOString():null,endsAt=mode==='enabled'&&end?new Date(end).toISOString():null;
+    if(startsAt&&endsAt&&startsAt>=endsAt){bulkStatus('Data de final trebuie să fie după început.');return;}
+    if(math&&c.staff.role!=='admin'){bulkStatus('Numai administratorul poate modifica accesul la biblioteca de matematică.');return;}
+    let emails=[],skipped=0;
+    if(math){
+      const ids=new Set(c.members.filter(m=>targets.some(g=>g.id===m.group_id)).map(m=>m.enrollment_id));
+      const pupils=b.type==='student'?targets:c.students.filter(s=>ids.has(s.id)&&s.subject==='matematica'&&s.status==='activ'&&!s.archived_at);
+      emails=[...new Set(pupils.map(s=>String(s.email||'').trim().toLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];
+      skipped=pupils.filter(s=>!String(s.email||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s.email).trim())).length;
+      if(!emails.length){bulkStatus('Nu există emailuri valide în selecție.');return;}
+    }
+    const count=math?emails.length:targets.length;
+    const details=math?count+' conturi la matematica privată':targets.length+' beneficiari × '+selected.length+' lecții';
+    const action=mode==='enabled'?'Acordare':mode==='disabled'?'Retragere':'Eliminare excepții individuale';
+    if(!confirm(action+' · '+details+'. Confirmi?'+(math&&mode==='disabled'?' Accesul la matematică al acestor conturi va fi retras indiferent de alte grupe.':'')))return;
+    b.busy=true;
+    const controls=[...document.querySelectorAll('#fxlt-bulk input,#fxlt-bulk select,#fxlt-bulk button')];controls.forEach(x=>x.disabled=true);
+    let ok=0,fail=[],stopped=false;
+    try{
+      if(math){
+        const {data,error}=await c.sb.rpc('fx_math_access_status');
+        if(error||!data?.admin)throw error||new Error('Acces administrator necesar.');
+      }
+      const jobs=math?emails:targets;
+      for(const x of jobs){
+        if(ctx!==c||bulkState!==b||!document.getElementById('fxlt-bulk')){stopped=true;break;}
+        const name=math?x:x.name||x.full_name;
+        try{
+          const result=math?await c.sb.rpc('fx_math_set_access',{p_email:x,p_allowed:mode==='enabled'}):await c.sb.rpc('fx_save_lesson_access',{p_target_type:b.type,p_target_id:x.id,p_rules:selected.map(l=>({slug:l.slug,mode,startsAt,endsAt}))});
+          if(result.error)throw result.error;
+          ok++;
+        }catch(error){fail.push(name+': '+errorMessage(error));}
+        bulkStatus('Procesate '+(ok+fail.length)+' din '+jobs.length+'…');
+      }
+      if(!math&&ctx===c)await refresh();
+      if(bulkState===b){
+        drawBulkLists();
+        bulkStatus('Salvate: '+ok+'/'+count+(math?' conturi.':' beneficiari.')+(skipped?' Emailuri invalide omise: '+skipped+'.':'')+(stopped?' Operație întreruptă.':'')+(fail.length?'\nNereușite ('+fail.length+'):\n'+fail.join('\n'):''));
+      }
+    }catch(error){bulkStatus('Operația a fost oprită: '+errorMessage(error));}
+    finally{b.busy=false;controls.forEach(x=>x.disabled=false);}
+  }
+  document.addEventListener('change',event=>{
+    const el=event.target,b=bulkState;if(!b||b.busy||!el.closest('#fxlt-bulk'))return;
+    if(el.id==='fxbulk-subject'){b.subject=el.value;b.targets.clear();b.lessons.clear();renderBulk();return;}
+    if(el.id==='fxbulk-type'){b.type=el.value;b.targets.clear();renderBulk();return;}
+    if(el.id==='fxbulk-mode'){const dates=document.getElementById('fxbulk-dates');if(dates)dates.hidden=el.value!=='enabled';return;}
+    if(el.hasAttribute('data-fxbulk-target')){const id=el.dataset.fxbulkTarget;el.checked?b.targets.add(id):b.targets.delete(id);drawBulkLists();}
+    if(el.hasAttribute('data-fxbulk-lesson')){const id=el.dataset.fxbulkLesson;el.checked?b.lessons.add(id):b.lessons.delete(id);updateBulkSummary();}
+  });
+  document.addEventListener('input',event=>{if(['fxbulk-target-search','fxbulk-lesson-search'].includes(event.target.id)&&bulkState&&!bulkState.busy)drawBulkLists();});
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-fxbulk]'),b=bulkState;if(!button||!b||b.busy)return;
+    event.preventDefault();
+    const action=button.dataset.fxbulk;
+    if(action==='apply'){void applyBulk();return;}
+    const kind=action.endsWith('targets')?'targets':'lessons';
+    const set=b[kind];
+    if(action.startsWith('clear'))set.clear();
+    else if(action.startsWith('all'))bulkFiltered(kind).forEach(x=>set.add(kind==='targets'?x.id:x.slug));
+    drawBulkLists();
+  });
+
   function render(){
     const target=document.getElementById('fxlt-content');if(!target||!ctx)return;
     const lessons=catalog.lessons.filter(l=>!ctx.subject||ctx.subject===l.subject);
+    const bulkLink='<div class="fxlt-inherited"><h3>Gestionare acces la lecții</h3><p>Acordă sau retrage accesul pentru mai multe grupe, elevi și lecții într-o singură operație.</p><button class="btn btn-primary" data-fxlt-action="bulk">Gestionează accesul în masă →</button></div>';
     const importLink='<p class="fxlt-inherited"><strong>Lecții BAC 2027 pregătite:</strong> <a class="btn btn-soft btn-sm" href="/profesori/importa-literatura.html" target="_blank" rel="noopener">Importă „Luceafărul” și „Plumb”</a> · O singură instalare SQL, apoi lecții noi direct din Studio.</p>';
-    if(!lessons.length){target.innerHTML=importLink+'<div class="empty">Nu sunt încă lecții disponibile pentru materia selectată.</div>';return;}
-    target.innerHTML=importLink+`<div class="fxlt-cards">${lessons.map(l=>`<article class="fxlt-card"><span class="badge">${l.enabled?'Deschisă pentru elevii cu acces':'Accesul elevilor este oprit'}</span><h3>${e(l.title)}</h3><p>${FX.lessons.some(x=>x.slug===l.slug)?'Eseul 1 și eseul 2<br>':''}${groupCount(l.slug)} grupe cu lecția selectată${l.ready?'':'<br>Materialul este în curs de activare.'}</p><div class="actions"><a class="btn btn-soft btn-sm" href="${FX.lessonUrl(l.slug)}" target="_blank" rel="noopener">Vezi lecția</a><a class="btn btn-primary btn-sm" href="${FX.lessonUrl(l.slug)+(FX.lessonUrl(l.slug).includes("?")?"&":"?")+"editor=1"}" target="_blank" rel="noopener">Editează lecția</a>${!['harap-alb','moara-cu-noroc','ultima-noapte','ion','baltagul'].includes(l.slug)?`<a class="btn btn-soft btn-sm" href="/profesori/studio.html?slug=${encodeURIComponent(l.slug)}" target="_blank" rel="noopener">Studio vizual</a>`:''}<button class="btn btn-soft btn-sm" data-fxlt-action="choose" data-fxlt-slug="${e(l.slug)}">Acordă acces</button><button class="btn ${l.enabled?'btn-danger':'btn-primary'} btn-sm" data-fxlt-action="publication" data-fxlt-slug="${e(l.slug)}" data-fxlt-enabled="${l.enabled?'false':'true'}">${l.enabled?'Oprește pentru toți elevii':'Redeschide pentru elevi'}</button></div></article>`).join('')}</div><p class="fxlt-inherited">Folosește „Acces la lecții” din fișa elevului sau a grupei. Blocarea individuală are prioritate față de accesul grupei; „Preia accesul grupei” elimină excepția individuală.</p>`;
+    if(!lessons.length){target.innerHTML=bulkLink+importLink+'<div class="empty">Nu sunt încă lecții disponibile pentru materia selectată.</div>';return;}
+    target.innerHTML=bulkLink+importLink+`<div class="fxlt-cards">${lessons.map(l=>`<article class="fxlt-card"><span class="badge">${l.enabled?'Deschisă pentru elevii cu acces':'Accesul elevilor este oprit'}</span><h3>${e(l.title)}</h3><p>${FX.lessons.some(x=>x.slug===l.slug)?'Eseul 1 și eseul 2<br>':''}${groupCount(l.slug)} grupe cu lecția selectată${l.ready?'':'<br>Materialul este în curs de activare.'}</p><div class="actions"><a class="btn btn-soft btn-sm" href="${FX.lessonUrl(l.slug)}" target="_blank" rel="noopener">Vezi lecția</a><a class="btn btn-primary btn-sm" href="${FX.lessonUrl(l.slug)+(FX.lessonUrl(l.slug).includes("?")?"&":"?")+"editor=1"}" target="_blank" rel="noopener">Editează lecția</a>${!['harap-alb','moara-cu-noroc','ultima-noapte','ion','baltagul'].includes(l.slug)?`<a class="btn btn-soft btn-sm" href="/profesori/studio.html?slug=${encodeURIComponent(l.slug)}" target="_blank" rel="noopener">Studio vizual</a>`:''}<button class="btn btn-soft btn-sm" data-fxlt-action="choose" data-fxlt-slug="${e(l.slug)}">Acordă acces</button><button class="btn ${l.enabled?'btn-danger':'btn-primary'} btn-sm" data-fxlt-action="publication" data-fxlt-slug="${e(l.slug)}" data-fxlt-enabled="${l.enabled?'false':'true'}">${l.enabled?'Oprește pentru toți elevii':'Redeschide pentru elevi'}</button></div></article>`).join('')}</div><p class="fxlt-inherited">Folosește „Acces la lecții” din fișa elevului sau a grupei. Blocarea individuală are prioritate față de accesul grupei; „Preia accesul grupei” elimină excepția individuală.</p>`;
   }
   async function refresh(){
     if(!ctx)return false;
@@ -115,6 +247,7 @@
     event.preventDefault();const action=button.dataset.fxltAction,slug=button.dataset.fxltSlug;
     try{
       if(action==='student'||action==='group'){await openTarget(action,button.dataset.fxltId);return;}
+      if(action==='bulk'){openBulk(ctx.subject);return;}
       if(action==='choose'){choose(slug);return;}
       if(action==='create'){createLesson();return;}
       if(action==='simple-create'){createSimpleLesson();return;}
@@ -142,6 +275,6 @@
   });
   window.FormulaXLessonTeacher={
     mount(context){ctx=context;refresh();},refresh,
-    reset(){ctx=null;catalog={lessons:[],grants:[]};activeTarget=null;loadError='';request++;const node=document.getElementById('fxlt-content');if(node)node.replaceChildren();},
+    reset(){bulkState=null;ctx=null;catalog={lessons:[],grants:[]};activeTarget=null;loadError='';request++;const node=document.getElementById('fxlt-content');if(node)node.replaceChildren();},
   };
 })();
