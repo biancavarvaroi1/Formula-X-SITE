@@ -1,6 +1,6 @@
 """Build the multi-subject Formula X edition. Keep all stored data and access rules."""
 from pathlib import Path
-import re, subprocess, tempfile
+import re, subprocess, tempfile, json
 
 STYLE='<link rel="stylesheet" href="/assets/fx-editorial.css?v=4">'
 HUB='/biblioteca/'
@@ -384,6 +384,24 @@ if delete_account_script not in home:
     before, end, after = home.rpartition('</body>')
     write('index.html', before + delete_account_script + '\n' + end + after)
 
+
+# Approved Mate-Info lessons. Only the authenticated shell goes into Pages.
+grade10_lessons = [(3, 'ecuatii-irationale', 'Ecuații iraționale'),
+    (3, 'ecuatii-exponentiale', 'Ecuații exponențiale'),
+    (3, 'ecuatii-logaritmice', 'Ecuații logaritmice'),
+    (4, 'principiile-numararii', 'Principiul adunării și principiul înmulțirii'),
+    (4, 'factorialul-si-permutarile', 'Factorialul și permutările'),
+    (4, 'aranjamente', 'Aranjamente'),
+    (4, 'combinari', 'Combinări'),
+    (4, 'binomul-lui-newton', 'Binomul lui Newton'),
+    (4, 'probabilitati', 'Probabilități'),
+    (4, 'procente-scumpiri-si-reduceri', 'Procente, scumpiri și reduceri'),
+    (4, 'dobanda-simpla-si-dobanda-compusa', 'Dobânda simplă și dobânda compusă'),
+    (5, 'distanta-si-mijlocul-segmentului', 'Distanța dintre două puncte și mijlocul unui segment')]
+for _, slug, _ in grade10_lessons:
+    write('lectii/matematica/' + slug + '.html',
+          read('assets/fx-math-private-shell.html').replace('__FX_SLUG__', slug))
+
 # Final authorization gate: deny by default, including direct lesson URLs.
 p=Path('matematica/index.html')
 math=read(p)
@@ -393,11 +411,42 @@ math=old_check.sub("""const accessCheck=await sb.rpc('fx_math_access_status');if
 const rights=accessCheck.error?null:accessCheck.data;
 const accessPanel=$('fx-math-request');accessPanel.hidden=false;
 for(const link of accessPanel.querySelectorAll('a.lessonlink')){if(['/lectii/matematica/progresii.html','/lectii/matematica/numere-complexe.html'].includes(link.getAttribute('href')))continue;if(!rights?.allowed){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.style.cursor='not-allowed';link.querySelector('span').textContent='🔒 Acces necesar';}}
+
+// Check only the available slugs under the signed-in student's existing RLS.
+const gradePanel=accessPanel.querySelector('[aria-labelledby="fx-grade10-heading"]');
+if(gradePanel){
+  const entries=__LESSONS__;
+  const renderExtra=(available)=>{
+    if(ticket!==epoch||!gradePanel.isConnected)return;
+    for(const [exercise,title] of [[3,'Ecuații'],[4,'Combinatorică, probabilități și matematici financiare'],[5,'Geometrie analitică']]){
+      const group=entries.filter(([n,slug])=>n===exercise&&(!available||available.has(slug)));
+      if(!group.length)continue;
+      const heading=document.createElement('h3');
+      heading.textContent='Subiectul I · Exercițiul '+exercise+' · '+title;
+      gradePanel.append(heading);
+      for(const [,slug,name] of group){
+        const link=document.createElement('a');
+        link.className='lessonlink fx-normal-lesson';
+        const label=document.createElement('strong'),action=document.createElement('span');
+        label.textContent=name;
+        if(available){link.href='/lectii/matematica/'+slug+'.html';action.textContent='Deschide →';}
+        else {link.setAttribute('aria-disabled','true');link.style.cursor='not-allowed';action.textContent='🔒 Acces necesar';}
+        link.append(label,action);gradePanel.append(link);
+      }
+    }
+  };
+  if(rights?.allowed){
+    Promise.resolve(sb.from('fx_math_private_pages_v1').select('slug').in('slug',entries.map(e=>e[1])))
+      .then(({data,error})=>{if(error)throw error;renderExtra(new Set(data.map(row=>row.slug)));})
+      .catch(()=>{if(ticket===epoch&&gradePanel.isConnected)console.warn('Lecțiile suplimentare nu au putut fi verificate.');});
+  }else renderExtra(null);
+}
 const requestIntro=accessPanel.querySelector('section');
 if(rights?.allowed){for(const node of requestIntro.querySelectorAll('h3,p,a.btn'))node.hidden=true;}
 if(rights?.admin){const adminLink=document.createElement('a');adminLink.className='btn';adminLink.href='/matematica/acces.html';adminLink.textContent='Administrează accesul elevilor';accessPanel.prepend(adminLink);}
 if(!rights?.allowed){status(accessCheck.error?'Accesul nu a putut fi verificat. Lecțiile private rămân blocate.':'');return}
 """,math,count=1)
+math=math.replace('__LESSONS__',json.dumps(grade10_lessons,ensure_ascii=False),1)
 # Restore anchor href on subsequent in-page login by resetting the DOM from its initial copy.
 math=math.replace("const clear=()=>{","const fxMathRequestOriginal=$('fx-math-request').innerHTML;\nconst clear=()=>{$('fx-math-request').innerHTML=fxMathRequestOriginal;",1)
 # Retain the standalone authorized lessons even when the legacy catalogue is empty/unavailable.
