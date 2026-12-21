@@ -261,6 +261,20 @@ assert 'fx_math_lessons_v1' in read('matematica/index.html')
 print('Formula X premium edition: vertical homepage, navy/gold theme, two lesson entries, BAC archive and no free-session booking.')
 
 
+# Restore the public links on the next Pages build when a group opens.
+SHOW_BIANCA_ENROLLMENT = False
+if not SHOW_BIANCA_ENROLLMENT:
+    # The release adds the campaign both as HTML and via a script on pageshow.
+    # Preserve the form itself, the teacher portal and the Romanian lessons.
+    for page in ('index.html', 'materii/romana/index.html', 'biblioteca/romana/index.html'):
+        content = read(page)
+        content = re.sub(r'<div id="fx-bianca-preinscrieri"[^>]*>.*?</div>', '', content, flags=re.S)
+        content = re.sub(r'<script\b[^>]*\bsrc="/assets/fx-bianca-home-link\.js(?:\?[^"]*)?"[^>]*>\s*</script>', '', content)
+        content = re.sub(r'<a\b[^>]*\bhref="/(?:preinscriere-bianca\.html|#romana)"[^>]*>[^<]*</a>', '', content)
+        assert 'preinscriere-bianca.html' not in content and 'fx-bianca-home-link.js' not in content, page
+        assert 'href="/#romana"' not in content and 'id="fx-bianca-preinscrieri"' not in content, page
+        write(page, content)
+
 # Auth-aware demonstration placement and contrast. The public lesson is not a
 # repeated marketing banner and the private lesson permissions are unchanged.
 home=read('index.html')
