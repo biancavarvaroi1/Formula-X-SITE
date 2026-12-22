@@ -158,13 +158,95 @@
     drawBulkLists();
   });
 
+  function renderShortcuts(target) {
+    const current = ctx;
+    const sub = current.staff.role==='mentor' ? current.staff.subject : current.subject;
+    const root = document.createElement('section');
+    root.className='fxlt-inherited';
+    root.id='fx-lesson-quick';
+    root.style.cssText='border:1px solid #d3dfeb;border-radius:18px;background:#f7faff;color:#183558;padding:18px;margin:0 0 16px';
+    const title=document.createElement('h3');
+    title.textContent='Lecțiile mele';
+    title.style.margin='0 0 12px';
+    const controls=document.createElement('div');
+    controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+    const add=document.createElement('a');
+    add.className='btn btn-primary';add.target='_blank';add.rel='noopener';
+    add.href='/profesori/studio.html'+(sub?'?materie='+encodeURIComponent(sub):'');
+    add.textContent='+ Lecție nouă';
+    const reload=document.createElement('button');
+    reload.className='btn btn-soft';reload.type='button';reload.textContent='Actualizează lista';
+    reload.onclick=()=>refresh();
+    const label=document.createElement('p');
+    label.textContent='Pentru lecțiile create în Studio, folosește „Studio vizual” pe cardul lecției. Accesul elevilor se acordă separat.';
+    controls.append(add,reload);
+    root.append(title,controls,label);
+    target.prepend(root);
+    if((sub && sub!=='matematica')||!['admin','mentor'].includes(current.staff.role))return;
+    if(current.staff.role==='mentor' && current.staff.subject!=='matematica')return;
+    const more=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Matematică · Editează paginile private';
+    summary.style.cssText='cursor:pointer;font-weight:700;padding:10px 0';
+    const note=document.createElement('p');
+    note.setAttribute('role','status');
+    note.textContent='Se verifică paginile disponibile…';
+    more.append(summary,note);
+    root.append(more);
+    let loaded=false;
+    more.addEventListener('toggle',async()=>{
+      if(!more.open||loaded)return;
+      loaded=true;
+      try{
+        const {data,error}=await current.sb.from('fx_math_private_pages_v1').select('slug');
+        if(ctx!==current||!root.isConnected)return;
+        if(error)throw error;
+        const names={
+  "ecuatii-irationale": "Ecuații iraționale",
+  "ecuatii-exponentiale": "Ecuații exponențiale",
+  "ecuatii-logaritmice": "Ecuații logaritmice",
+  "principiile-numararii": "Principiul adunării și principiul înmulțirii",
+  "factorialul-si-permutarile": "Factorialul și permutările",
+  "aranjamente": "Aranjamente",
+  "combinari": "Combinări",
+  "binomul-lui-newton": "Binomul lui Newton",
+  "probabilitati": "Probabilități",
+  "procente-scumpiri-si-reduceri": "Procente, scumpiri și reduceri",
+  "dobanda-simpla-si-dobanda-compusa": "Dobânda simplă și dobânda compusă",
+  "distanta-si-mijlocul-segmentului": "Distanța dintre două puncte și mijlocul unui segment",
+  "functia-gradul-I": "Funcția de gradul I",
+  "functia-gradul-II": "Funcția de gradul al II-lea",
+  "functii-proprietati-generale": "Funcții – proprietăți generale",
+  "progresii-aritmetice": "Progresii aritmetice",
+  "progresii-geometrice": "Progresii geometrice",
+  "logaritmi": "Logaritmi",
+  "radicali": "Radicali"
+};
+        const available=new Set((data||[]).map(x=>x.slug));
+        const items=Object.entries(names).filter(([key])=>available.has(key));
+        note.textContent=items.length?'Alege o lecție pentru a corecta titluri, explicații sau formule. Grilele programate și graficele rămân intacte.':'Nu ai pagini disponibile. Verifică importul și accesul contului la biblioteca de Matematică.';
+        if(!items.length)return;
+        const row=document.createElement('div');
+        row.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center';
+        const choice=document.createElement('select');
+        choice.setAttribute('aria-label','Alege pagina privată');
+        choice.style.cssText='flex:1 1 245px;min-width:0;max-width:100%;font:16px system-ui;padding:12px;border:1px solid #c5d5e6;border-radius:10px;background:white;color:#183558';
+        items.forEach(([key,name])=>choice.add(new Option(name,key)));
+        const link=document.createElement('a');
+        link.className='btn btn-primary';link.target='_blank';link.rel='noopener';link.textContent='Editează pagina';
+        function sync(){link.href='/lectii/matematica/'+encodeURIComponent(choice.value)+'.html?editor=1';}
+        choice.onchange=sync;sync();row.append(choice,link);more.append(row);
+      }catch(_){note.textContent='Lista nu a putut fi încărcată. Închide și redeschide secțiunea pentru a reîncerca.';loaded=false;}
+    });
+  }
   function render(){
     const target=document.getElementById('fxlt-content');if(!target||!ctx)return;
     const lessons=catalog.lessons.filter(l=>!ctx.subject||ctx.subject===l.subject);
     const bulkLink='<div class="fxlt-inherited"><h3>Gestionare acces la lecții</h3><p>Acordă sau retrage accesul pentru mai multe grupe, elevi și lecții într-o singură operație.</p><button class="btn btn-primary" data-fxlt-action="bulk">Gestionează accesul în masă →</button></div>';
     const importLink='<p class="fxlt-inherited"><strong>Lecții BAC 2027 pregătite:</strong> <a class="btn btn-soft btn-sm" href="/profesori/importa-literatura.html" target="_blank" rel="noopener">Importă „Luceafărul” și „Plumb”</a> · O singură instalare SQL, apoi lecții noi direct din Studio.</p>';
-    if(!lessons.length){target.innerHTML=bulkLink+importLink+'<div class="empty">Nu sunt încă lecții disponibile pentru materia selectată.</div>';return;}
+    if(!lessons.length){target.innerHTML=bulkLink+importLink+'<div class="empty">Nu sunt încă lecții disponibile pentru materia selectată.</div>';renderShortcuts(target);return;}
     target.innerHTML=bulkLink+importLink+`<div class="fxlt-cards">${lessons.map(l=>`<article class="fxlt-card"><span class="badge">${l.enabled?'Deschisă pentru elevii cu acces':'Accesul elevilor este oprit'}</span><h3>${e(l.title)}</h3><p>${FX.lessons.some(x=>x.slug===l.slug)?'Eseul 1 și eseul 2<br>':''}${groupCount(l.slug)} grupe cu lecția selectată${l.ready?'':'<br>Materialul este în curs de activare.'}</p><div class="actions"><a class="btn btn-soft btn-sm" href="${FX.lessonUrl(l.slug)}" target="_blank" rel="noopener">Vezi lecția</a><a class="btn btn-primary btn-sm" href="${FX.lessonUrl(l.slug)+(FX.lessonUrl(l.slug).includes("?")?"&":"?")+"editor=1"}" target="_blank" rel="noopener">Editează lecția</a>${!['harap-alb','moara-cu-noroc','ultima-noapte','ion','baltagul'].includes(l.slug)?`<a class="btn btn-soft btn-sm" href="/profesori/studio.html?slug=${encodeURIComponent(l.slug)}" target="_blank" rel="noopener">Studio vizual</a>`:''}<button class="btn btn-soft btn-sm" data-fxlt-action="choose" data-fxlt-slug="${e(l.slug)}">Acordă acces</button><button class="btn ${l.enabled?'btn-danger':'btn-primary'} btn-sm" data-fxlt-action="publication" data-fxlt-slug="${e(l.slug)}" data-fxlt-enabled="${l.enabled?'false':'true'}">${l.enabled?'Oprește pentru toți elevii':'Redeschide pentru elevi'}</button></div></article>`).join('')}</div><p class="fxlt-inherited">Folosește „Acces la lecții” din fișa elevului sau a grupei. Blocarea individuală are prioritate față de accesul grupei; „Preia accesul grupei” elimină excepția individuală.</p>`;
+    renderShortcuts(target);
   }
   async function refresh(){
     if(!ctx)return false;

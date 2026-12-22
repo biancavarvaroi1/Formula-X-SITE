@@ -6,24 +6,100 @@
 <meta name="color-scheme" content="light">
 <title>Formula X · Studio pentru profesori</title>
 <link rel="stylesheet" href="/assets/fx-lesson-studio.css?v=5">
+<style>
+.fxs-top {background:#fff;gap:12px}
+.fxs-top-actions {gap:9px}
+.fxs-more {position:relative}
+.fxs-more summary {list-style:none}
+.fxs-more summary::-webkit-details-marker {display:none}
+.fxs-more div {position:absolute;top:calc(100% + 10px);right:0;min-width:215px;display:grid;gap:6px;border:1px solid var(--fxline);background:#fff;border-radius:14px;padding:8px;box-shadow:0 12px 30px #15243b20}
+.fxs-more div .fxs-button {text-decoration:none;text-align:left;border:0}
+.fxs-mobile-nav {display:none}
+.fxstudio [hidden] {display:none!important}
+.fxstudio .fxs-button {text-decoration:none}
+.fxstudio[data-subject="matematica"] {--fxrose:#183454;--fxpink:#396694;--fxline:#d5e0ed;--fxbg:#f4f7fb;--fxink:#17263d;--fxmuted:#546780}
+.fxstudio[data-subject="matematica"] :is(.fxs-top small,.fxs-button,.fxs-sidebar h2,.fxs-workspace h2,.fxs-field,.fxs-palette button,.fxs-item button){color:#1a3b61}
+.fxstudio[data-subject="matematica"] :is(.fxs-button,.fxs-palette button,.fxs-field input,.fxs-field textarea,.fxs-field select){border-color:#cfdeed}
+.fxstudio[data-subject="matematica"] :is(.fxs-palette button,.fxs-preview-wrap,.fxs-item.selected){background:#f3f7fc}
+.fxstudio[data-subject="matematica"] .fxs-item.selected{border-color:#4c76a3}
+.fxstudio[data-subject="matematica"] .fxs-button.primary{background:#183454;border-color:#183454;color:#fff}
+#fxs-flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 6px 26px #0002;background:#163653;pointer-events:none;width:max-content;max-width:92vw}
+#fxs-flash.bad{background:#852f42}
+@media screen and (max-width:940px){
+ .fxs-top{gap:7px;padding:10px 12px 6px}
+ .fxs-top .fxs-logo{font-size:21px;margin-right:0}
+ .fxs-top .fxs-button{padding:10px 11px;font-size:13px}
+ .fxs-top-actions{gap:6px}
+ .fxs-top .fxs-userinfo,.fxs-top .fxs-home{display:none}
+ .fxs-more div{right:-70px}
+ .fxs-mobile-nav{display:flex;flex:1 1 100%;gap:3px;justify-content:space-between}
+ .fxs-mobile-nav a{flex:1;color:var(--fxrose);font-weight:650;font-size:13px;text-decoration:none;padding:8px 0;text-align:center;border-radius:8px;background:var(--fxbg)}
+ .fxs-mobile-nav a:hover,.fxs-mobile-nav a:focus-visible{outline:2px solid var(--fxline)}
+ .fxs-sidebar,.fxs-workspace,.fxs-preview-wrap,#fxs-fields{scroll-margin-top:115px}
+ .fxs-sidebar{top:105px;max-height:calc(100dvh - 120px)}
+ .fxs-field input,.fxs-field select,.fxs-field textarea{font-size:16px}
+}
+@media screen and (max-width:720px){.fxs-sidebar{max-height:none}.fxs-layout{padding-top:12px}}
+@media screen and (max-width:359px){.fxs-top .fxs-button{padding:9px 7px;font-size:12px}.fxs-top .fxs-logo{font-size:18px}}
+@media print{#fxs-flash{display:none}}
+#fxs-import-dialog{width:min(580px,94vw);max-height:90dvh;overflow:auto;padding:clamp(16px,4vw,26px);border:1px solid var(--fxline);border-radius:18px;background:#fff;color:var(--fxink);box-shadow:0 12px 60px #0f233826}
+#fxs-import-dialog::backdrop{background:#10254290}
+#fxs-import-dialog h2{margin:0;color:var(--fxrose);font:700 24px/1.3 Georgia,serif}
+#fxs-import-dialog p{margin:12px 0 16px}
+#fxs-import-dialog label{display:block;color:var(--fxrose);font-weight:700}
+#fxs-paste{width:100%;margin:6px 0 8px;padding:12px;border:1px solid var(--fxline);border-radius:10px;font:16px/1.45 ui-monospace,monospace;resize:vertical;color:var(--fxink);background:var(--fxbg)}
+#fxs-import-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#fxs-import-dialog summary{cursor:pointer;color:var(--fxrose)}
+#fxs-import-dialog footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+#fxs-import-error{color:#8f2d3f}
+#fxs-import,#fxs-sign-in{width:100%;display:block;text-align:center;margin:0 0 16px}
+#fxs-confirm{display:block;color:var(--fxrose);font-weight:700;margin:5px 0 14px;overflow-wrap:anywhere}
+@media print{#fxs-import-dialog{display:none!important}}
+</style>
 </head>
 <body class="fxstudio">
 <header class="fxs-top">
   <a href="/profesori/" class="fxs-logo" aria-label="Formula X, portal profesori">Formula <b>X</b></a>
-  <div><strong>Studio de lecții</strong><div><small id="fxs-user">Conectare în curs…</small></div></div>
+  <div class="fxs-userinfo"><strong>Studio de lecții</strong><div><small id="fxs-user">Conectare în curs…</small></div></div>
   <div class="fxs-top-actions">
-    <a class="fxs-button" href="/profesori/">← Portal profesori</a>
-    <a class="fxs-button" href="/profesori/importa-literatura.html">Importă lecțiile BAC</a>
-    <button type="button" class="fxs-button" id="fxs-print">Printează previzualizarea</button>
+    <a class="fxs-button fxs-home" href="/profesori/">Portal profesori</a>
+    <details class="fxs-more"><summary class="fxs-button">Meniu ▾</summary><div>
+      <a class="fxs-button" href="/profesori/">Înapoi la portal</a>
+      <a class="fxs-button" href="/profesori/studio.html" target="_blank" rel="noopener">+ Lecție nouă</a>
+      <a class="fxs-button" href="/profesori/importa-literatura.html">Importă lecțiile BAC</a>
+      <button type="button" class="fxs-button" id="fxs-print">Tipărește lecția</button>
+    </div></details>
     <button class="fxs-button primary" type="button" id="fxs-save" disabled>Salvează lecția</button>
   </div>
+  <nav class="fxs-mobile-nav" aria-label="Secțiunile editorului">
+    <a href="#setari">Setări</a><a href="#structura">Structură</a>
+    <a href="#fxs-fields">Editare</a><a href="#previzualizare">Previzualizare</a>
+  </nav>
 </header>
+<div id="fxs-flash" aria-hidden="true" hidden></div>
+<dialog id="fxs-import-dialog" aria-labelledby="fxs-import-title">
+  <h2 id="fxs-import-title">Importă lecția din chat</h2>
+  <p>Încarcă o lecție în formatul JSON al Studio. Verifică apoi conținutul în previzualizare. Lecția se salvează doar când apeși „Salvează lecția”.</p>
+  <label for="fxs-paste">Conținutul lecției</label>
+  <textarea id="fxs-paste" rows="8" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="500000" placeholder="Lipește aici lecția pregătită pentru Formula X."></textarea>
+  <details><summary>Exemplu de format</summary>
+    <pre>{"fx_format":"formula-x-blocks-v1","subject":"matematica","title":"Ecuații","blocks":[{"type":"heading","title":"Exemplu"},{"type":"text","text":"Dacă x + 3 = 7, atunci x = 4."}]}</pre>
+  </details>
+  <p role="alert" id="fxs-import-error" hidden></p>
+  <footer>
+    <button class="fxs-button" type="button" id="fxs-cancel-import">Anulează</button>
+    <button class="fxs-button primary" type="button" id="fxs-check-import">Previzualizează</button>
+  </footer>
+</dialog>
 <main class="fxs-layout">
- <aside class="fxs-sidebar" aria-label="Setări și blocuri">
+ <aside id="setari" class="fxs-sidebar" aria-label="Setări și blocuri">
+  <a class="fxs-button" id="fxs-sign-in" href="/profesori/" hidden>Conectează-te în portal</a>
+  <button class="fxs-button" id="fxs-import" type="button" aria-haspopup="dialog" disabled>Importă lecția din chat</button>
+  <a id="fxs-confirm" target="_blank" rel="noopener" hidden></a>
   <h2>Setările lecției</h2>
   <div class="fxs-fields">
     <label class="fxs-field">Titlu<input id="fxs-title" type="text" maxlength="190"></label>
-    <label class="fxs-field">Descriere / subtitlu<textarea id="fxs-subtitle" rows="3"></textarea></label>
+    <label class="fxs-field">Descriere / subtitlu<textarea id="fxs-subtitle" rows="3" maxlength="2000"></textarea></label>
     <label class="fxs-field">Materie<select id="fxs-subject">
       <option value="romana">Limba română</option><option value="matematica">Matematică</option>
       <option value="biologie">Biologie</option><option value="chimie">Chimie</option>
@@ -41,7 +117,7 @@
   <p class="fxs-muted">Compune lecția din elemente vizuale. Nu ai nevoie de cod.</p>
   <div id="fxs-palette" class="fxs-palette"></div>
  </aside>
- <section class="fxs-workspace" aria-label="Editor lecție">
+ <section id="structura" class="fxs-workspace" aria-label="Editor lecție">
    <div class="fxs-row"><h2>Structura lecției</h2><span class="fxs-muted" id="fxs-count">0 blocuri</span></div>
    <p class="fxs-muted">Mută blocurile cu săgețile, duplică-le, șterge-le sau editează-le. Ciorna se păstrează local în acest browser.</p>
    <div id="fxs-items" class="fxs-items"></div>
@@ -51,7 +127,7 @@
    <div class="fxs-divider"></div>
    <p class="fxs-message" id="fxs-message" role="status" aria-live="polite"></p>
  </section>
- <section class="fxs-preview-wrap" aria-label="Previzualizare">
+ <section id="previzualizare" class="fxs-preview-wrap" aria-label="Previzualizare">
   <div class="fxs-preview-head"><strong>Previzualizarea elevului</strong><button id="fxs-screen" class="fxs-button" type="button">📱 Telefon</button></div>
   <div class="fxs-preview-stage" id="fxs-preview-stage"><div id="fxs-preview"></div></div>
  </section>
@@ -59,6 +135,6 @@
 <script src="/assets/vendor/supabase.js"></script>
 <script src="/cursuri/config.js"></script>
 <script src="/assets/fx-lesson-studio-renderer.js?v=5"></script>
-<script src="/assets/fx-lesson-studio.js?v=1"></script>
+<script src="/assets/fx-lesson-studio.js?v=20261222-chat1"></script>
 </body>
 </html>

@@ -73,6 +73,33 @@ if(!sb)sb=window.supabase.createClient(window.FX_SUPABASE_URL,window.FX_SUPABASE
 const {data,error}=await sb.auth.getUser();if(ticket!==epoch)return;
 if(error||!data?.user||data.user.is_anonymous){status('');$('gate').hidden=false;return}
 user=data.user;const fxPrivatePreviewStaff=await sb.from('staff_accounts').select('user_id,display_name,subject').eq('user_id',user.id).maybeSingle();if(ticket!==epoch)return;if(fxPrivatePreviewStaff.error||fxPrivatePreviewStaff.data?.subject!=='romana'||String(fxPrivatePreviewStaff.data?.display_name||'').trim().toLowerCase()!=='bianca varvaroi'){clear();status('Această secțiune este momentan indisponibilă.');return}try{const saved=localStorage.getItem('fx-math-profile-'+user.id);if(['MI','SN','TE','PE'].includes(saved))$('profile').value=saved}catch{}status('Se încarcă biblioteca…');
+// Lista se adaugă după verificarea bibliotecii private. Deschiderea are propria autorizare.
+if(typeof rights!=='undefined'&&rights?.allowed===true){
+  const destination=$('fx-math-request');
+  const extra=document.createElement('section');
+  extra.hidden=true;
+  extra.dataset.fxStudioList='1';
+  destination.append(extra);
+  Promise.resolve(sb.rpc('fx_lesson_catalog')).then(({data,error})=>{
+    if(error||ticket!==epoch||!extra.isConnected||!Array.isArray(data))return;
+    const choices=data.filter(l=>l.subject==='matematica'&&l.enabled===true&&l.access?.allowed===true&&
+      typeof l.slug==='string'&&l.slug.startsWith('lectie-')&&/^[a-zA-Z0-9-]+$/.test(l.slug));
+    if(!choices.length)return;
+    const title=document.createElement('h3');
+    title.textContent='Lecții de la profesor';
+    extra.append(title);
+    for(const entry of choices){
+      const a=document.createElement('a');
+      a.className='lessonlink fx-normal-lesson';
+      a.href='/cursuri/lectie.html?slug='+encodeURIComponent(entry.slug);
+      const label=document.createElement('strong'),go=document.createElement('span');
+      label.textContent=entry.title;
+      go.textContent='Deschide →';
+      a.append(label,go);extra.append(a);
+    }
+    extra.hidden=false;
+  }).catch(()=>{ /* Biblioteca existentă rămâne disponibilă. */ });
+}
 const [ls,ps]=await Promise.all([sb.from('fx_math_lessons_v1').select('slug,title,chapter,grade,profiles,sort_order,summary').order('sort_order'),sb.from('fx_math_progress_v1').select('lesson_slug,completed,score').eq('user_id',user.id)]);
 if(ticket!==epoch)return;if(ls.error||ps.error)throw Error('Biblioteca nu este încă activată sau nu poate fi încărcată. Reîncearcă mai târziu.');
 lessons=ls.data||[];progress=new Map((ps.data||[]).map(x=>[x.lesson_slug,x]));

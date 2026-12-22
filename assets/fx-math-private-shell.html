@@ -1,3 +1,54 @@
-<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Lecție protejată | Formula X</title><style>body{margin:0;background:#f3f7fc;color:#173454;font:16px/1.6 system-ui,sans-serif}main{max-width:620px;margin:12vh auto;padding:24px;background:white;border:1px solid #d5e0ed;border-radius:16px}a{color:#193b65;font-weight:700}</style></head><body><main><h1>Formula X · Matematică</h1><p id="status" role="status">Se verifică accesul la lecție…</p><p><a href="/matematica/">Înapoi la bibliotecă</a> · <a href="/#cont">Contul meu</a></p></main><script src="/assets/vendor/supabase.js"></script><script src="/cursuri/config.js"></script><script>
-(async()=>{'use strict';const s=document.getElementById('status');try{const db=window.supabase.createClient(window.FX_SUPABASE_URL,window.FX_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});const {data,error}=await db.auth.getUser();if(error||!data?.user||data.user.is_anonymous){s.textContent='Conectează-te pentru a verifica accesul acordat de administrator.';return;}const r=await db.from('fx_math_private_pages_v1').select('html').eq('slug','__FX_SLUG__').maybeSingle();if(r.error||!r.data?.html){s.textContent='Lecția este blocată sau indisponibilă. Accesul poate fi acordat numai de administratorul Formula X.';return;}document.open();document.write(r.data.html);document.close();}catch(e){s.textContent='Nu am putut verifica accesul. Lecția rămâne blocată.';}})();
-</script></body></html>
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Lecție protejată | Formula X</title>
+  <style>body{margin:0;background:#f3f7fc;color:#173454;font:16px/1.6 system-ui,sans-serif}main{max-width:620px;margin:12vh auto;padding:24px;background:white;border:1px solid #d5e0ed;border-radius:16px}a{color:#193b65;font-weight:700}</style>
+</head>
+<body>
+  <main><h1>Formula X · Matematică</h1>
+    <p id="status" role="status">Se verifică accesul la lecție…</p>
+    <p><a href="/matematica/">Înapoi la bibliotecă</a> · <a href="/#cont">Contul meu</a></p>
+  </main>
+  <script src="/assets/vendor/supabase.js"></script>
+  <script src="/cursuri/config.js"></script>
+  <script src="/assets/fx-math-text-editor.js?v=1"></script>
+  <script>
+    (async()=>{
+      'use strict';
+      const slug='__FX_SLUG__',status=document.getElementById('status');
+      try{
+        const db=window.FormulaXAuthClient||window.supabase.createClient(window.FX_SUPABASE_URL,window.FX_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+        const {data,error}=await db.auth.getUser();
+        if (error||!data?.user||data.user.is_anonymous) {
+          status.textContent='Conectează-te pentru a verifica accesul acordat de administrator.';return;
+        }
+        const r=await db.from('fx_math_private_pages_v1').select('html').eq('slug',slug).maybeSingle();
+        if (r.error||!r.data?.html) {
+          status.textContent='Lecția este blocată sau indisponibilă. Accesul poate fi acordat numai de administratorul Formula X.';return;
+        }
+        let apply;
+        try{
+          apply=await window.FXMathTextEditor.load(db,slug,data.user.id);
+        }catch(_){
+          if(new URLSearchParams(location.search).get('editor')==='1'){
+            status.textContent='Editorul nu este disponibil. Verifică instalarea în Supabase și conexiunea, apoi reîncarcă pagina.';return;
+          }
+          // Elevul are deja acces la original. O eroare a editorului nu îl blochează.
+        }
+        const session=await db.auth.getSession();
+        if(session.error||session.data?.session?.user?.id!==data.user.id){
+          status.textContent='Sesiunea s-a schimbat. Reconectează-te.';return;
+        }
+        document.open();
+        if(apply)document.addEventListener('DOMContentLoaded',apply,{capture:true,once:true});
+        // Numai pagina originală aprobată. Modificările sunt aplicate ulterior prin noduri text.
+        document.write(r.data.html);
+        document.close();
+      }catch(_){status.textContent='Nu am putut verifica accesul. Lecția rămâne blocată.';}
+    })();
+  </script>
+</body>
+</html>
